@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マルチスライスCTの展開図</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 講義用の静かな教材．数値と図が主役
+   IDEA: 教科書の「ヘリカル軌道の展開図」が，らせんから開いていく
+   PICTURE: 円柱上のらせん⇔展開図（横軸z，縦軸投影角）を同じ写像で連続変形
+   COLOUR and TYPE: 実データ=青，対向データ=橙破線，再構成位置=赤．Noto Sans JP
+   LAYOUT: 上に図，その下に操作と読み取り値．狭い画面では縦積み */
+:root{color-scheme:dark;--bg:#060d1f;--ink:#e4eeff;--sub:#8ea6cc;--line:#1c3361;--panel:#0b1730;--grid:#16284d;--meas:#4da8ff;--conj:#ff9d4f;--z0:#ff4f7e;--acc:#19c3ff;--xr:#ffe066}
+:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#030817;color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+header{padding:18px max(4vw,16px) 8px;max-width:1300px;margin:0 auto}
+h1{font-size:clamp(22px,3.2vw,32px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--sub);font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:8px max(4vw,16px) 28px;max-width:1300px;margin:0 auto}
+.fig{position:relative;aspect-ratio:1.7/1;max-height:66vh;min-height:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #19c3ff14,0 10px 40px #0008,inset 0 0 60px #19c3ff0d}
+.fig svg{filter:drop-shadow(0 0 3px #4da8ff55);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#svg *{pointer-events:none}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{margin:6px 2px 0;font-size:12px;color:var(--sub)}
+.under{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}
+.axial{margin:0;text-align:center;font-size:12px;color:var(--sub)}
+.axial svg{width:140px;height:140px;display:block}
+@media(max-width:520px){.under{grid-template-columns:110px minmax(0,1fr)}.axial svg{width:110px;height:110px}}
+header p,.hint,.under,.notes{text-shadow:0 1px 3px #000c,0 0 8px #000a}
+.btns4{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;align-self:start}
+.panel h2{font-size:16px;margin:0}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:2px}
+.row output{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{min-height:44px;font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:700;box-shadow:0 0 14px #19c3ff66}
+button:hover{border-color:var(--acc)}
+button:disabled,input:disabled{opacity:.3;cursor:not-allowed;box-shadow:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.read{font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.read div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-bottom:2px}
+.read b{font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:5px;vertical-align:4px}
+.notes{grid-column:1/-1;font-size:15px}
+.notes ul{margin:4px 0 0;padding-left:1.2em}
+.notes li{margin:4px 0}
+.small{font-size:13px;color:var(--sub)}
+@media(min-width:861px){
+  .wrap>div:first-child{position:sticky;top:12px;align-self:start}
+  .pwrap{position:sticky;top:12px;align-self:start}
+  .panel{max-height:calc(100vh - 112px);overflow-y:auto;scrollbar-width:none;padding-right:26px}
+  .panel::-webkit-scrollbar{display:none}
+  .rail{position:absolute;top:12px;bottom:12px;right:7px;width:10px;border-radius:5px;background:#16284d;cursor:pointer}
+  .rail[hidden]{display:none}
+  .thumb{position:absolute;left:0;right:0;top:0;border-radius:5px;background:#19c3ff;box-shadow:0 0 8px #19c3ff88;cursor:grab;touch-action:none}
+  .thumb:hover,.thumb.on{background:#6bdcff}
+}
+@media(max-width:860px){.rail{display:none}.wrap{grid-template-columns:minmax(0,1fr)}.fig{aspect-ratio:auto;height:52vh}}
+</style>
+</head>
+<body>
+<header>
+<h1>マルチスライスCT：ヘリカルスキャンの展開図</h1>
+<p>検出器の各列が描くらせん軌道を円柱から切り開いた「展開図」で，データの位置と補間を示します．</p>
+</header>
+<div class="wrap">
+<div>
+<div class="fig" id="fig"><svg id="svg" role="img" aria-label="マルチスライスCTの軌道と展開図"></svg></div>
+<p class="hint" id="hint"></p>
+<div class="under">
+<figure class="axial"><svg id="ax" viewBox="0 0 140 140" role="img" aria-label="横断面での管球と検出器の位置"></svg><figcaption>横断面（0°は真上）</figcaption></figure>
+<div>
+<div class="legend">
+<span><i style="border-color:var(--meas)"></i>実データ（実線，検出器の列ごとに色分け）</span>
+<span><i style="border-color:var(--conj);border-top-style:dashed"></i>対向データ（点線，θ±180°）</span>
+<span><i style="border-color:var(--xr)"></i>X線</span>
+<span><i style="border-color:var(--z0)"></i>再構成位置 z₀（灰色の帯は再構成断面）</span>
+</div>
+<p class="small" id="axtxt" style="margin:6px 0 0"></p>
+</div>
+</div>
+</div>
+<div class="pwrap"><div class="panel" id="panel">
+<h2>操作</h2>
+<div class="row"><label>検出器の列数<output id="nv"></output></label>
+<div class="btns4" id="nbtns"><button data-n="1">1列</button><button data-n="4">4列</button><button data-n="8">8列</button></div></div>
+<div class="row"><label for="un">らせん → 展開図<output id="unv"></output></label><input id="un" type="range" min="0" max="100" value="0"></div>
+<div class="btns">
+<button id="bScan">スキャン再生</button>
+<button id="bUn">展開アニメーション</button>
+<button id="bSweep" aria-pressed="false" style="grid-column:1/-1">投影角を走査</button>
+<button id="bConj" aria-pressed="false">対向データ表示</button>
+<button id="bZ0" aria-pressed="false">再構成位置表示</button>
+<button id="bBeam" aria-pressed="false" style="grid-column:1/-1">ビーム幅・スライス厚表示</button>
+<button id="bView" style="grid-column:1/-1">視点リセット</button>
+</div>
+<div class="row"><label for="rs">回転速度（1回転の表示時間）<output id="rsv"></output></label><input id="rs" type="range" min="5" max="60" value="15"></div>
+<div class="row"><label for="th">注目する投影角 θ<output id="thv"></output></label><input id="th" type="range" min="0" max="360" value="180"></div>
+<div class="row"><label for="z0">再構成位置 z₀<output id="z0v"></output></label><input id="z0" type="range" min="25" max="225" value="125"></div>
+<div class="row"><label for="pt" id="ptl">ビームピッチ<output id="ptv"></output></label><input id="pt" type="range" min="50" max="150" step="5" value="100"></div>
+<div class="read" id="read"></div>
+</div>
+<div class="rail" id="rail" hidden><div class="thumb" id="thumb"></div></div>
+</div>
+<div class="notes">
+<ul>
+<li><b>マルチスライス</b>：検出器が z 方向に N 列並び，1回転で N 本分のデータを同時に収集します．コリメーション（ビーム幅）は N × 列幅です．</li>
+<li><b>ビームピッチ</b>：1回転あたりの寝台移動量 d ÷ コリメーション（N × 列幅）．展開図では，1回転ごとに N 本の平行な線が並びます．</li>
+<li><b>補間</b>：同じ投影角のデータを，全列の中から z₀ の前後で最も近い2点を選んで線形補間します．「対向データ表示」をオンにすると，対向データ（d/2 ずれた位置）も補間の候補に加えます．</li>
+<li><b>対向データとピッチ</b>：ピッチによっては対向データが実データと重なり（例：4列でビームピッチ1.0），間隔が狭まりません．4列ではビームピッチ0.75のように，対向データが実データの間に入るピッチで間隔が細かくなります．</li>
+</ul>
+<p class="small">図は中心線（ファン角0）で単純化し，X線が z 方向に広がる角度（コーン角）は無視しています．実際の装置では，コーン角の補正や z フィルタ補間などを組み合わせた方式が使われます．</p>
+</div>
+</div>
+<script>
+{
+const svg=document.getElementById('svg'),fig=document.getElementById('fig');
+const $=id=>document.getElementById(id);
+const ZMAX=25,WROW=1.25;
+const st={sm:'hel',tau:0,mode:360,rotSec:1.5,t:0,th:180,z0:12.5,p:1,N:4,sweep:false,zs:1e9,scan:false,conj:false,showZ0:false,beamW:false};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let W=0,H=0,z0Pt=null;const pctOn={drag:false,hover:false};
+const VIEW0={yaw:0.45,pitch:0.3};const view={...VIEW0};
+const COLL=()=>st.N*WROW;                       /* コリメーション */
+const DD=()=>st.p*COLL();                       /* 1回転の寝台移動量 d */
+const off=j=>(j-(st.N-1)/2)*WROW;               /* 列 j の z オフセット */
+const HALF=()=>COLL()/2;
+/* 列ごとの色（実データ：青系，対向データ：橙系） */
+const PAL=['#c77dff','#7fd6f5','#4fd07a','#ffa24c','#ff6fa8','#ffe066','#5a8cff','#b6f05a'];
+const rowCol=(j,c)=>st.N===1?'#7fd6f5':PAL[j%PAL.length];
+const phiOf=(z,d)=>360*((((z/d)%1)+1)%1);
+function geom(){
+  const narrow=W<520;
+  const L=narrow?44:62,R=16,Tp=18+58*st.t,B=narrow?40:46;
+  return {L,R,Tp,B,pw:W-L-R,ph:H-Tp-B,narrow};
+}
+function map(z,th,t,g,rs=1){
+  const a=th*Math.PI/180;
+  const ux=g.L+z/ZMAX*g.pw, uy=g.Tp+g.ph*th/360;
+  const rad=Math.min(g.ph*0.30,g.pw*0.2),cx=g.L+g.pw/2,cy=g.Tp+g.ph/2;
+  const xw=(z-ZMAX/2)/ZMAX*g.pw*0.8,yw=Math.cos(a)*rad*rs,zw=Math.sin(a)*rad*rs;
+  const cyw=Math.cos(view.yaw),syw=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);
+  const x1=xw*cyw+zw*syw,z1=-xw*syw+zw*cyw;
+  const y2=yw*cp-z1*sp,z2=yw*sp+z1*cp;
+  const hx=cx+x1,hy=cy-y2;
+  return [hx+(ux-hx)*t, hy+(uy-hy)*t, z2];
+}
+function path(fn,n,g,t){
+  let d='';for(let i=0;i<=n;i++){const [z,th]=fn(i/n);const [x,y]=map(z,th,t,g);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}return d;
+}
+/* 取得済みの上限：列 j のデータは焦点位置 zs + オフセット まで */
+const lim=j=>Math.min(ZMAX,st.zs+off(j));
+const kRange=d=>[Math.floor(-HALF()/d)-2,Math.ceil((ZMAX+HALF())/d)+1];
+/* 投影角 θ のデータ位置（全列の実データ，対向データ） */
+function samples(th,d,withConj){
+  const u=th/360,out=[],[k0,k1]=kRange(d);
+  for(let k=k0;k<=k1;k++)for(let j=0;j<st.N;j++){
+    out.push({z:u*d+k*d+off(j),c:false,k,j});
+    if(withConj)out.push({z:u*d+k*d+d/2+off(j),c:true,k,j});
+  }
+  return out.filter(s=>s.z>=0&&s.z<=ZMAX&&s.z<=lim(s.j)+1e-9).sort((a,b)=>a.z-b.z);
+}
+function rotLine(z0,d,zmax,g,t,attr,back){
+  const seg=36;let s='';
+  for(let i=0;i<seg;i++){
+    let z1=z0+d*i/seg,z2=z0+d*(i+1)/seg;
+    if(z2<=0)continue;if(z1>=zmax)break;
+    let p1=360*i/seg,p2=360*(i+1)/seg;
+    if(z1<0){p1=p1+(p2-p1)*(-z1)/(z2-z1);z1=0;}
+    if(z2>zmax){p2=p1+(p2-p1)*(zmax-z1)/(z2-z1);z2=zmax;}
+    const [x1,y1]=map(z1,p1,t,g),[x2,y2]=map(z2,p2,t,g);
+    const op=back&&t<1&&map((z1+z2)/2,(p1+p2)/2,0,g)[2]<0?0.25+0.75*t:1;
+    s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${attr} stroke-opacity="${op}" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+/* ノンヘリカル：寝台位置（検出器中心）と再生状態 */
+const MOVE=0.6;
+const axTable=D=>{const a=[];for(let z=HALF();z<=ZMAX-HALF()+1e-9;z+=D)a.push(z);return a;};
+function axState(tau,D){
+  const zs=axTable(D),c=1+MOVE,k=Math.floor(tau/c),u=tau-k*c;
+  if(!zs.length||k>=zs.length||(k===zs.length-1&&u>=1))return {done:true};
+  if(u<1)return {k,ang:360*u,z:zs[k],xray:true};
+  return {k,ang:0,z:zs[k]+(u-1)/MOVE*D,xray:false,moving:true};
+}
+/* 再構成位置 z0 の補間に，0〜360°のどこかで使われる線を集める */
+function usedLines(d,useConj){
+  const set=new Set();
+  for(let th=0;th<=360;th+=2){
+    const sm=samples(th,d,useConj);let lo=null,hi=null;
+    for(const p of sm){if(p.z<=st.z0)lo=p;else if(!hi)hi=p;}
+    for(const p of [lo,hi])if(p){
+      set.add((p.c?'c':'r')+p.k+'_'+p.j);}
+  }
+  return set;
+}
+let lastCur=null;
+function draw(){
+  W=fig.clientWidth;H=fig.clientHeight;if(!W||!H)return;
+  const g=geom(),t=st.t,d=DD(),N=st.N,[k0,k1]=kRange(d);
+  const cM=css('--meas'),cC=css('--conj'),cZ=css('--z0'),cG=css('--grid'),cS=css('--sub'),cI=css('--ink'),cP=css('--panel');
+  let s='';
+  const AX=st.sm==='ax';
+  let cur=null,axs=null;
+  if(!AX){if(st.scan)cur={z:st.zs,ph:phiOf(st.zs,d),xray:true};}
+  else if(st.scan){axs=axState(st.tau,d);if(!axs.done)cur={z:axs.z,ph:axs.ang,xray:axs.xray};}
+  lastCur=cur;
+  if(t<1){const op=(1-t)*0.5;for(const z of [0,ZMAX])s+=`<path d="${path(u=>[z,u*360],60,g,t)}" fill="none" stroke="${cS}" stroke-opacity="${op}"/>`;}
+  for(const th of [0,90,180,270,360])s+=`<path d="${path(u=>[u*ZMAX,th],2,g,t)}" stroke="${cG}" fill="none"/>`;
+  for(let z=0;z<=ZMAX;z+=5)s+=`<path d="${path(u=>[z,u*360],40,g,t)}" stroke="${cG}" fill="none" stroke-opacity="${t}"/>`;
+  /* 補間点 */
+  const useConj=st.conj;
+  const sm=AX?[]:samples(st.th,d,useConj);
+  let lo=null,hi=null;for(const p of sm){if(p.z<=st.z0)lo=p;else if(!hi)hi=p;}
+  if(!AX&&st.showZ0&&t>0.02){const [x1,y1]=map(st.z0-WROW/2,0,1,g),[x2,y2]=map(st.z0+WROW/2,360,1,g);s+=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" fill="#c8d4e8" fill-opacity="${0.18*t}" stroke="#c8d4e8" stroke-opacity="${0.4*t}"/>`;}
+  if(false){const [x1,y1]=[0,0],[x2,y2]=[0,0];s+=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" fill="#ff4f7e" fill-opacity="${0.2*t}"/>`;for(const xe of [x1,x2])s+=`<line x1="${xe}" y1="${y1}" x2="${xe}" y2="${y2}" stroke="#ff7fa1" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="${0.9*t}"/>`;}
+  const WV=!AX&&t>0.5&&!st.scan,SP=WV&&(pctOn.drag||pctOn.hover),dim=SP?' opacity="0.4"':'';
+  const cl=z=>Math.max(0,Math.min(ZMAX,z));
+  const flat=t>=0.999;
+  const quadP=(pts,col,op,ph)=>{const P=pts.map(([z,th])=>map(flat?z:cl(z),th,t,g));const bk=t<1&&map(cl((pts[0][0]+pts[2][0])/2),ph,0,g)[2]<0;
+    return `<path d="M${P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${col}" fill-opacity="${bk?op*(0.4+0.6*t):op}" stroke="${col}" stroke-opacity="${(bk?op*(0.4+0.6*t):op)*0.6}" stroke-width=".6" stroke-linejoin="round"/>`;};
+  const [fx0,fy0]=map(0,0,1,g),[fx1,fy1]=map(ZMAX,360,1,g);
+  s+=`<defs><clipPath id="plotclip"><rect x="${fx0}" y="${fy0-4}" width="${fx1-fx0}" height="${fy1-fy0+8}"/></clipPath></defs>`;
+  /* スライス厚（列幅）の帯 */
+  if(!AX&&st.beamW){
+    s+=flat?'<g clip-path="url(#plotclip)">':'<g>';
+    const band=(z0,col,op,zl)=>{
+      const thc=Math.max(0,Math.min(360,(zl-z0)/d*360));if(thc<=0)return '';
+      const n=flat?1:Math.max(1,Math.ceil(thc/8));let out='';const hw=WROW/2;
+      for(let i=0;i<n;i++){const p1=thc*i/n,p2=thc*(i+1)/n,z1=z0+d*p1/360,z2=z0+d*p2/360;
+        if(z2+hw<0||z1-hw>ZMAX)continue;
+        out+=quadP([[z1-hw,p1],[z1+hw,p1],[z2+hw,p2],[z2-hw,p2]],col,op,(p1+p2)/2);}
+      if(thc<360&&st.scan){const zc=z0+d*thc/360,[a1,b1]=map(flat?zc-hw:cl(zc-hw),thc,t,g),[a2,b2]=map(flat?zc+hw:cl(zc+hw),thc,t,g);out+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;}
+      return out;
+    };
+    for(let j=0;j<N;j++){const zl=st.zs+off(j);
+      if(st.conj)for(let k=k0;k<=k1;k++)s+=band(k*d+d/2+off(j),rowCol(j,true),0.12,zl);
+      for(let k=k0;k<=k1;k++)s+=band(k*d+off(j),rowCol(j,false),0.18,zl);}
+    s+='</g>';
+  }
+  /* ノンヘリカル */
+  if(AX){
+    const tb=axTable(d);
+    const done=i=>!st.scan||!axs||axs.done?360:(i<axs.k?360:(i===axs.k?(axs.moving?360:axs.ang):0));
+    tb.forEach((zc,i)=>{const a=done(i);if(a<=0)return;
+      for(let j=0;j<N;j++){const z=zc+off(j),col=rowCol(j,false);
+        if(st.beamW){const n=flat?1:Math.max(1,Math.ceil(a/8)),hw=WROW/2;
+          for(let q=0;q<n;q++){const p1=a*q/n,p2=a*(q+1)/n;s+=quadP([[z-hw,p1],[z+hw,p1],[z+hw,p2],[z-hw,p2]],col,0.18,(p1+p2)/2);}}
+        const seg=Math.max(2,Math.ceil(a/10));
+        for(let q=0;q<seg;q++){const p1=a*q/seg,p2=a*(q+1)/seg;const [x1,y1]=map(z,p1,t,g),[x2,y2]=map(z,p2,t,g);
+          const op=t<1&&map(z,(p1+p2)/2,0,g)[2]<0?0.25+0.75*t:1;
+          s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-opacity="${op}" stroke-linecap="round"/>`;}}});
+  }
+  /* 再構成に使う線（全投影角で補間に使われる線）の集合 */
+  const used=(!AX&&st.showZ0&&!st.scan)?usedLines(d,useConj):null;
+  const key=(c,k,j)=>(c?'c':'r')+k+'_'+j;
+  /* 回転の番号：画面内に検出器ブロックの始点が入る最初の回転を1回転目とする */
+  const kv0=Math.ceil((-off(N-1)-WROW/2)/d);
+  const rotNo=k=>k-kv0+1;
+  /* 対向データ・実データ（列ごと） */
+  if(!AX){
+    for(let j=0;j<N;j++){const zl=lim(j);
+      for(const c of st.conj?[true,false]:[false])for(let k=k0;k<=k1;k++){
+        const z0=k*d+(c?d/2:0)+off(j),u=used&&used.has(key(c,k,j)),col=rowCol(j,c);
+        const op=used?(u?1:0.18):1;
+        const attr=`stroke="${col}" stroke-width="${u?3:(c?1.8:2.2)}"${c?' stroke-dasharray="5 4"':''} opacity="${dim?0.4:op}"`;
+        s+=rotLine(z0,d,zl,g,t,attr,true);
+        /* 矢印（展開図） */
+        const ze=z0+d;
+        if(t>0.5&&ze>=0&&ze<=zl&&ze<=ZMAX){const [xe,ye]=map(ze,360,1,g),[xp,yp]=map(ze-d*0.04,360*0.96,1,g),a=Math.atan2(ye-yp,xe-xp);
+          s+=`<path d="M${xe} ${ye}L${xe-9*Math.cos(a-0.45)} ${ye-9*Math.sin(a-0.45)}L${xe-9*Math.cos(a+0.45)} ${ye-9*Math.sin(a+0.45)}Z" fill="${col}" opacity="${((t-0.5)*2*(dim?0.4:op)).toFixed(2)}"/>`;}
+      }}
+    /* 回転ごとの検出器列（展開図の上） */
+    if(t>0.5){
+      const o=((t-0.5)*2),bh=13,top=g.Tp-6-bh;
+      for(let k=kv0;k*d+off(0)-WROW/2<ZMAX;k++){
+        if(st.scan&&k*d>st.zs)break; /* スキャン中はまだ始まっていない回転を出さない */
+        const lv=(k-kv0)%2,y=top-lv*27;let x0=null;
+        for(let j=0;j<N;j++){
+          const za=k*d+off(j)-WROW/2,zb=za+WROW;if(zb<=0||za>=ZMAX)continue;
+          const [xa]=map(Math.max(0,za),0,1,g),[xb]=map(Math.min(ZMAX,zb),0,1,g);if(x0===null)x0=xa;
+          const hl=used?[...used].some(u=>u.endsWith('_'+j)&&(+u.slice(1).split('_')[0])===k):false;
+          const bo=used?(hl?1:0.3):1;
+          s+=`<rect x="${xa+0.5}" y="${y}" width="${Math.max(0,xb-xa-1)}" height="${bh}" fill="${rowCol(j,false)}" opacity="${(o*bo).toFixed(2)}"/>`;
+          if(xb-xa>12)s+=`<text x="${(xa+xb)/2}" y="${y+10}" text-anchor="middle" font-size="10" font-weight="700" fill="#06101f" opacity="${(o*bo).toFixed(2)}">${j+1}</text>`;
+        }
+        if(x0!==null)s+=`<text x="${x0}" y="${y-3}" font-size="11" fill="${cS}" opacity="${o.toFixed(2)}">${rotNo(k)}回転目</text>`;
+      }
+    }
+  }
+  if(!AX&&st.showZ0)s+=`<path d="${path(u=>[st.z0,u*360],60,g,t)}" fill="none" stroke="${cZ}" stroke-width="2.4"/>`;
+  if(!AX)s+=`<path d="${path(u=>[u*ZMAX,st.th],2,g,t)}" stroke="${cI}" stroke-opacity="${0.35*t}" stroke-dasharray="3 4" fill="none"/>`;
+  const dots=AX?[]:samples(st.th,d,st.conj);
+  if(t>0.05)for(const p of dots){const [x,y]=map(p.z,st.th,1,g);s+=`<circle cx="${x}" cy="${y}" r="3" fill="${rowCol(p.j,p.c)}" fill-opacity="${0.6*t}"/>`;}
+  let w1=0,w2=0;
+  if(lo&&hi){
+    const D=hi.z-lo.z;w1=(hi.z-st.z0)/D;w2=(st.z0-lo.z)/D;
+    if(WV){
+      const [xz,yz]=map(st.z0,st.th,1,g);z0Pt=[xz,yz];
+      if(SP){
+        for(const [p,w] of [[lo,w1],[hi,w2]])
+          if(w>0.005)s+=rotLine(p.k*d+(p.c?d/2:0)+off(p.j),d,ZMAX,g,1,`stroke="${rowCol(p.j,p.c)}" stroke-width="${3+2*w}"${p.c?' stroke-dasharray="8 5"':''}`,false);
+        for(const [p,w,side] of [[lo,w1,-1],[hi,w2,1]]){
+          const [x,y]=map(p.z,st.th,1,g),col=rowCol(p.j,p.c);
+          if(Math.abs(xz-x)>24){
+            const x1=x-side*8,x2=xz+side*9,dir=Math.sign(x2-x1);
+            s+=`<line x1="${x1}" y1="${y}" x2="${x2-dir*6}" y2="${yz}" stroke="${cI}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+            s+=`<path d="M${x2} ${yz}L${x2-dir*9} ${yz-5}L${x2-dir*9} ${yz+5}Z" fill="${cI}"/>`;
+          }
+          s+=`<circle cx="${x}" cy="${y}" r="6" fill="${col}" stroke="${cP}" stroke-width="2"/>`;
+          const lx=side<0?x-10:x+10;
+          s+=`<text x="${lx}" y="${y-10}" text-anchor="${side<0?'end':'start'}" font-size="15" font-weight="700" fill="${cI}" stroke="${cP}" stroke-width="4" paint-order="stroke">${Math.round(w*100)}%</text>`;
+        }
+      }
+      if(st.showZ0||SP)s+=`<circle cx="${xz}" cy="${yz}" r="${SP?7:6}" fill="${cP}" stroke="${cZ}" stroke-width="3"/>`;
+    }
+    if(st.showZ0&&t>0.05&&!WV){
+      const [xa,ya]=map(lo.z,st.th,1,g),[xb,yb]=map(hi.z,st.th,1,g),[xz,yz]=map(st.z0,st.th,1,g);
+      s+=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${cZ}" stroke-width="3" stroke-opacity="${t}"/>`;
+      for(const [p,x,y] of [[lo,xa,ya],[hi,xb,yb]])s+=`<circle cx="${x}" cy="${y}" r="7" fill="${rowCol(p.j,p.c)}" stroke="${cP}" stroke-width="2" opacity="${t}"/>`;
+      s+=`<circle cx="${xz}" cy="${yz}" r="6" fill="${cP}" stroke="${cZ}" stroke-width="3" opacity="${t}"/>`;
+    }
+  }
+  /* スキャン中：管球と多列検出器，X線 */
+  if(cur){
+    const cz=cur.z,ph=cur.ph,pc=(ph+180)%360,cX=css('--xr');
+    const [xt,yt]=map(cz,ph,t,g),[xd,yd]=map(cz,pc,t,g);
+    const h=1-t;
+    if(h>0.02){
+      const rad=Math.min(g.ph*0.30,g.pw*0.2),mmPx=ZMAX/(g.pw*0.8),deg=180/Math.PI;
+      const P=(z,th,rs)=>map(z,th,t,g,rs);
+      const faces=[];
+      const quad=(pts,col,op=1)=>faces.push({p:pts.map(q=>P(...q)),col,op});
+      const tr=0.10,tc=1.13,tl=2.6*tr*rad*mmPx,NS=14;
+      const ring=k=>{const a=2*Math.PI*k/NS;return [ph+tr*Math.cos(a)*deg/tc,tc+tr*Math.sin(a)];};
+      for(let k=0;k<NS;k++){const [a1,r1]=ring(k),[a2,r2]=ring(k+1);quad([[cz-tl,a1,r1],[cz+tl,a1,r1],[cz+tl,a2,r2],[cz-tl,a2,r2]],cM);}
+      for(const e of [-tl,tl])quad(Array.from({length:NS},(_,k)=>{const [a1,r1]=ring(k);return [cz+e,a1,r1];}),cM);
+      /* 多列検出器：列ごとに分けた円弧状の板 */
+      const r0=0.97,r1=1.03,M=8,span=28,dOp=st.beamW?0.6:1;
+      for(let j=0;j<N;j++){
+        const za=cz+off(j)-WROW/2*0.92,zb=cz+off(j)+WROW/2*0.92,col=rowCol(j,true);
+        for(let k=0;k<M;k++){
+          const a1=pc-span+2*span*k/M,a2=pc-span+2*span*(k+1)/M;
+          quad([[za,a1,r0],[zb,a1,r0],[zb,a2,r0],[za,a2,r0]],col,dOp);
+          quad([[za,a1,r1],[zb,a1,r1],[zb,a2,r1],[za,a2,r1]],col,dOp);
+          if(j===0)quad([[za,a1,r0],[za,a2,r0],[za,a2,r1],[za,a1,r1]],col,dOp);
+          if(j===N-1)quad([[zb,a1,r0],[zb,a2,r0],[zb,a2,r1],[zb,a1,r1]],col,dOp);
+        }
+        for(const a1 of [pc-span,pc+span])quad([[za,a1,r0],[zb,a1,r0],[zb,a1,r1],[za,a1,r1]],col,dOp);
+      }
+      const L=[-0.45,0.6,0.66];
+      const rgb=c=>{
+        if(c.startsWith('hsl')){const m=c.match(/[\d.]+/g).map(Number);const [hh,ss,ll]=[m[0],m[1]/100,m[2]/100];const k=n=>(n+hh/30)%12,a=ss*Math.min(ll,1-ll),f=n=>ll-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return [f(0),f(8),f(4)].map(v=>v*255);}
+        const m=c.match(/[0-9a-f]{2}/gi);return m?m.slice(0,3).map(v=>parseInt(v,16)):[200,200,200];};
+      for(const f of faces){
+        const p=f.p,v=q=>[q[0],-q[1],q[2]];
+        const A=v(p[0]),B=v(p[1]),C=v(p[2]);
+        const u1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],u2=[C[0]-A[0],C[1]-A[1],C[2]-A[2]];
+        const n=[u1[1]*u2[2]-u1[2]*u2[1],u1[2]*u2[0]-u1[0]*u2[2],u1[0]*u2[1]-u1[1]*u2[0]];
+        const nl=Math.hypot(...n)||1;
+        f.lum=0.35+0.65*Math.abs((n[0]*L[0]+n[1]*L[1]+n[2]*L[2])/nl);
+        f.dep=p.reduce((a,q)=>a+q[2],0)/p.length;
+      }
+      faces.sort((a,b)=>a.dep-b.dep);
+      const fan=[];for(let i=0;i<=12;i++){const q=pc-span+2*span*i/12;fan.push(map(cz,q,t,g,r0));}
+      let fanSvg=`<path d="M${xt} ${yt}${fan.map(p=>`L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('')}Z" fill="${cX}" fill-opacity="${0.2*h}"/>`;
+      if(st.beamW){
+        /* 焦点から z 方向にも広がり，検出器全列（N × 列幅）に届くビーム */
+        const Wd=HALF(),A=[],B=[];
+        for(let i=0;i<=12;i++){const q=pc-span+2*span*i/12;A.push(map(cz-Wd,q,t,g,r0));B.push(map(cz+Wd,q,t,g,r0));}
+        const poly=(pts,op,line)=>`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${cX}" fill-opacity="${op*h}"${line?` stroke="${cX}" stroke-opacity="${0.7*h}" stroke-width="1"`:''}/>`;
+        const ap=[xt,yt];
+        fanSvg=poly([ap,A[0],B[0]],0.12)+poly([ap,A[12],B[12]],0.12)+poly([ap,...A],0.14,true)+poly([ap,...B],0.14,true)+poly([...A,...B.slice().reverse()],0.28,true);
+      }
+      let dev='';
+      for(const f of faces){
+        const [r,gg,b]=rgb(f.col).map(c=>Math.round(Math.min(255,c*f.lum)));
+        dev+=`<path d="M${f.p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}Z" fill="rgb(${r},${gg},${b})" fill-opacity="${f.op}" stroke="rgb(${r},${gg},${b})" stroke-opacity="${f.op<1?0.9:1}" stroke-width=".6" stroke-linejoin="round"/>`;
+      }
+      if(!cur.xray)fanSvg='';
+      s+=fanSvg+(cur.xray?`<line x1="${xt}" y1="${yt}" x2="${xd}" y2="${yd}" stroke="${cX}" stroke-width="2" opacity="${h}"/>`:'')+`<g opacity="${h}">${dev}</g>`;
+    }
+    /* 展開図：各列の現在のデータ位置 */
+    if(t>0.5&&cur.xray){
+      for(let j=0;j<N;j++){
+        if(!AX&&st.conj){const [x,y]=map(cz+off(j),pc,1,g);if(cz+off(j)>=0&&cz+off(j)<=ZMAX)s+=`<circle cx="${x}" cy="${y}" r="5" fill="${rowCol(j,true)}" stroke="${cP}" stroke-width="2"/>`;}
+        const z=cz+off(j);if(z<0||z>ZMAX)continue;const [x,y]=map(z,ph,1,g);
+        s+=`<circle cx="${x}" cy="${y}" r="6" fill="${rowCol(j,false)}" stroke="${cP}" stroke-width="2"/>`;
+      }
+    }
+  }
+  if(t>0.3){
+    const o=((t-0.3)/0.7).toFixed(2);
+    for(const th of [0,90,180,270,360]){const [x,y]=map(0,th,1,g);s+=`<text x="${x-6}" y="${y+4}" text-anchor="end" font-size="12" fill="${cS}" opacity="${o}">${th}°</text>`;}
+    for(let z=0;z<=ZMAX;z+=5){const [x,y]=map(z,360,1,g);s+=`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="12" fill="${cS}" opacity="${o}">${z}</text>`;}
+    const [xe,ye]=map(ZMAX,360,1,g);
+    s+=`<text x="${xe}" y="${ye+32}" text-anchor="end" font-size="13" fill="${cS}" opacity="${o}">寝台位置 z（mm）</text>`;
+    if(!g.narrow){const [xa,ya]=map(0,180,1,g);s+=`<text transform="translate(${xa-48} ${ya}) rotate(-90)" text-anchor="middle" font-size="13" fill="${cS}" opacity="${o}">投影角 θ</text>`;}
+  }
+  if(t<0.6)s+=`<text x="${g.L+g.pw}" y="${g.Tp+g.ph-4}" text-anchor="end" font-size="13" fill="${cS}" opacity="${(1-t/0.6).toFixed(2)}">寝台位置 z →</text>`;
+  svg.innerHTML=s;
+  svg.style.touchAction=t<0.99||!AX?'none':'pan-y';svg.style.cursor=t<0.99?'grab':(AX?'default':'ns-resize');
+  $('hint').textContent=t<0.99?'らせん表示中はドラッグで360°回転できます':(AX?'ノンヘリカル：1回転で列数分のスライスが同時にそろいます':(st.showZ0?'上下にドラッグで投影角 θ を変更（再構成位置 z₀ はスライダーで変更）．○に重ねると補間の割合を表示':'上下にドラッグで投影角 θ を変更（再構成位置 z₀ はスライダーで変更）．ドラッグ中は補間の割合を表示'));
+  /* 読み取り値 */
+  const f=v=>v.toFixed(2).replace(/\.?0+$/,''),f1=v=>v.toFixed(1);
+  let rows=[['列数 × 列幅',`${N} × ${WROW} mm = ${f(COLL())} mm`]];
+  if(AX){
+    rows.push(['寝台の移動間隔',f(d)+' mm'],['1回転で得るスライス',`${N} 枚（厚さ ${WROW} mm）`],['z 方向の補間','不要']);
+    if(cur)rows.push(['状態',cur.xray?'照射中（寝台停止）':'照射停止・寝台移動中']);
+  }else{
+    rows.push(['ビームピッチ',f(st.p)],['寝台移動量 d（1回転）',f(d)+' mm']);
+    const all=samples(st.th,d,useConj);let gmax=0;for(let i=1;i<all.length;i++)gmax=Math.max(gmax,all[i].z-all[i-1].z);
+    if(!st.scan&&all.length>1)rows.push([`同じ投影角のデータ間隔（最大）`,f1(gmax)+' mm']);
+    if(used){
+      const kv0=Math.ceil((-off(N-1)-WROW/2)/d),byK={};
+      for(const u of used){const c=u[0]==='c',[k,j]=u.slice(1).split('_').map(Number);(byK[k]=byK[k]||[]).push({c,j});}
+      for(const k of Object.keys(byK).map(Number).sort((a,b)=>a-b)){
+        const ls=c=>byK[k].filter(o=>o.c===c).map(o=>o.j+1).sort((a,b)=>a-b).join('・');
+        const it=[ls(false)?`実 ${ls(false)}列`:'',ls(true)?`対向 ${ls(true)}列`:''].filter(Boolean).join('，');
+        rows.push([(k-kv0+1>=1?`${k-kv0+1}回転目`:'前の回転')+'のデータ',it]);
+      }
+    }
+    if(lo&&hi){
+      const nm=p=>`${p.c?'対向':'実'}データ（${p.j+1}列目）`;
+      rows.push([`前側：${nm(lo)}`,`z=${f1(lo.z)} mm，${Math.round(w1*100)}%`]);
+      rows.push([`後側：${nm(hi)}`,`z=${f1(hi.z)} mm，${Math.round(w2*100)}%`]);
+    }else rows.push(['補間','データ取得待ち']);
+  }
+  drawAxial(d);
+  $('read').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+}
+function drawAxial(d){
+  const scanning=!!lastCur,ph=scanning?lastCur.ph:st.th,pc=(ph+180)%360;
+  const cM=css('--meas'),cC=css('--conj'),cX=css('--xr'),cS=css('--sub'),cP=css('--panel');
+  const P=(a,r)=>[70+Math.sin(a*Math.PI/180)*r,70-Math.cos(a*Math.PI/180)*r];
+  const [tx,ty]=P(ph,52),[dx,dy]=P(pc,52);
+  let s=`<circle cx="70" cy="70" r="60" fill="none" stroke="${cS}" stroke-opacity=".4"/><circle cx="70" cy="70" r="22" fill="${cS}" fill-opacity=".15"/>`;
+  s+=`<line x1="70" y1="6" x2="70" y2="14" stroke="${cS}"/>`;
+  const fan=[];for(let i=0;i<=10;i++)fan.push(P(pc-28+56*i/10,56));
+  const on=!lastCur||lastCur.xray;
+  if(on)s+=`<path d="M${tx} ${ty}${fan.map(p=>`L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('')}Z" fill="${cX}" fill-opacity=".25"/>`;
+  s+=`<path d="M${fan.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${cC}" stroke-width="5" stroke-linecap="round"/>`;
+  if(on)s+=`<line x1="${tx}" y1="${ty}" x2="${dx}" y2="${dy}" stroke="${cX}" stroke-width="2"/>`;
+  s+=`<g transform="translate(${tx} ${ty}) rotate(${ph})"><rect x="-10" y="-6" width="20" height="12" rx="4" fill="${cM}" stroke="${cP}" stroke-width="1.5"/></g>`;
+  $('ax').innerHTML=s;
+  const ang=v=>Math.round(v)%360+'°';
+  if(st.sm==='ax'){$('axtxt').textContent=!scanning?`ノンヘリカル：1回転照射で ${st.N} 枚のスライスを同時に収集し，照射を止めて寝台を移動する，を繰り返します．`:(on?`照射中（寝台停止）．管球の角度 θ=${ang(ph)}．`:'照射停止・寝台移動中．');return;}
+  $('axtxt').textContent=`${scanning?'スキャン中の':'注目する'}投影角：管球側 θ=${ang(ph)}（実データ），検出器側 ${ang(pc)}（対向データ）．検出器の ${st.N} 列が，それぞれ z 方向にずれた位置のデータを同時に記録します．`;
+}
+function syncUI(){
+  $('unv').textContent=Math.round(st.t*100)+'%';
+  $('thv').textContent=st.th+'°';
+  $('rsv').textContent=st.rotSec.toFixed(1)+' 秒';
+  $('z0v').textContent=st.z0.toFixed(1)+' mm';
+  $('nv').textContent=`${st.N} 列（列幅 ${WROW} mm）`;
+  for(const b of $('nbtns').children)b.setAttribute('aria-pressed',+b.dataset.n===st.N);
+  const AXm=st.sm==='ax',d=DD();
+  $('ptv').textContent=AXm?'間隔 '+d.toFixed(2).replace(/\.?0+$/,'')+' mm':st.p.toFixed(2)+'（d='+d.toFixed(2).replace(/\.?0+$/,'')+' mm）';
+  $('ptl').firstChild.textContent=AXm?'寝台の移動間隔（コリメーション比）':'ビームピッチ';
+  $('bScan').setAttribute('aria-pressed',st.scan);
+  draw();
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let anim=null,thAcc=180;
+function stopScan(){st.scan=false;st.zs=1e9;st.tau=0;}
+for(const b of $('nbtns').children)b.addEventListener('click',()=>{st.N=+b.dataset.n;stopScan();syncUI();});
+$('un').addEventListener('input',e=>{st.t=e.target.value/100;anim=null;syncUI();});
+$('th').addEventListener('input',e=>{st.th=+e.target.value;thAcc=st.th;syncUI();});
+$('rs').addEventListener('input',e=>{st.rotSec=e.target.value/10;syncUI();});
+$('z0').addEventListener('input',e=>{st.z0=e.target.value/10;syncUI();});
+$('pt').addEventListener('input',e=>{st.p=e.target.value/100;syncUI();});
+$('bScan').addEventListener('click',()=>{if(st.scan)stopScan();else{st.scan=true;if(st.sm==='ax'){st.tau=0;}else st.zs=-HALF();}syncUI();});
+function setScanMode(m){st.sm=m;stopScan();pctOn.drag=pctOn.hover=false;syncUI();}
+$('bUn').addEventListener('click',()=>{
+  const from=st.t>0.5?1:0,to=1-from;
+  if(reduce){st.t=to;$('un').value=to*100;syncUI();return;}
+  anim={from,to,t0:performance.now(),dur:1800};
+});
+$('bConj').addEventListener('click',()=>{st.conj=!st.conj;$('bConj').setAttribute('aria-pressed',st.conj);draw();});
+$('bZ0').addEventListener('click',()=>{st.showZ0=!st.showZ0;$('bZ0').setAttribute('aria-pressed',st.showZ0);draw();});
+$('bView').addEventListener('click',()=>{Object.assign(view,VIEW0);draw();});
+let drag=null;
+function setZ0FromX(e){
+  const g=geom(),rc=svg.getBoundingClientRect();
+  const z=Math.round(Math.max(2.5,Math.min(22.5,(e.clientX-rc.left-g.L)/g.pw*ZMAX))*10)/10;
+  if(z!==st.z0){st.z0=z;$('z0').value=Math.round(z*10);syncUI();}
+}
+function setThFromY(e){
+  const g=geom(),rc=svg.getBoundingClientRect();
+  const th=Math.round(Math.max(0,Math.min(360,(e.clientY-rc.top-g.Tp)/g.ph*360)));
+  if(th!==st.th){st.th=th;thAcc=th;$('th').value=th;syncUI();}
+}
+svg.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const cap=()=>{try{svg.setPointerCapture(e.pointerId);}catch(_){}};
+  if(st.t>=0.99){
+    drag={th:true};pctOn.drag=true;setThFromY(e);cap();draw();return;}
+  drag={x:e.clientX,y:e.clientY};cap();
+});
+function onMove(e){
+  if(!drag){
+    if(st.t>=0.99&&st.showZ0&&z0Pt&&e.pointerType==='mouse'){
+      const rc=svg.getBoundingClientRect(),hv=Math.hypot(e.clientX-rc.left-z0Pt[0],e.clientY-rc.top-z0Pt[1])<22;
+      if(hv!==pctOn.hover){pctOn.hover=hv;draw();}
+    }
+    return;
+  }
+  if(drag.th){setThFromY(e);return;}
+  view.yaw+=(e.clientX-drag.x)*0.01;
+  view.pitch=Math.max(-1.55,Math.min(1.55,view.pitch+(e.clientY-drag.y)*0.01));
+  drag={x:e.clientX,y:e.clientY};draw();
+}
+svg.addEventListener('pointermove',e=>{if(!drag)onMove(e);});
+/* ドラッグ中はウィンドウ全体で動きを受け取る（ブラウザによる取りこぼしを防ぐ） */
+window.addEventListener('pointermove',e=>{if(drag)onMove(e);});
+const endDrag=()=>{drag=null;if(pctOn.drag){pctOn.drag=false;draw();}};
+svg.addEventListener('pointerleave',()=>{if(pctOn.hover){pctOn.hover=false;draw();}});
+window.addEventListener('pointerup',()=>{if(drag)endDrag();});window.addEventListener('pointercancel',()=>{if(drag)endDrag();});
+$('bBeam').addEventListener('click',()=>{st.beamW=!st.beamW;$('bBeam').setAttribute('aria-pressed',st.beamW);draw();});
+$('bSweep').addEventListener('click',()=>{st.sweep=!st.sweep;$('bSweep').setAttribute('aria-pressed',st.sweep);if(st.sweep){thAcc=0;}});
+let last=performance.now();
+function loop(now){
+  const dt=Math.min((now-last)/1000,0.1);last=now;let ch=false;
+  if(anim){const u=Math.min((now-anim.t0)/anim.dur,1);const e=u<.5?2*u*u:1-((-2*u+2)**2)/2;st.t=anim.from+(anim.to-anim.from)*e;$('un').value=Math.round(st.t*100);if(u>=1)anim=null;ch=true;}
+  if(st.scan){
+    if(st.sm==='ax'){st.tau+=dt/(st.rotSec*(reduce?2:1));if(axState(st.tau,DD()).done)stopScan();}
+    else{st.zs+=DD()/(st.rotSec*(reduce?2:1))*dt;if(st.zs>=ZMAX+HALF())stopScan();}
+    ch=true;}
+  if(st.sweep){thAcc=(thAcc+(reduce?20:60)*dt)%360;const n=Math.floor(thAcc);if(n!==st.th){st.th=n;$('th').value=n;ch=true;}}
+  if(ch)syncUI();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+const panel=$('panel'),rail=$('rail'),thumb=$('thumb');
+function updBar(){
+  const sh=panel.scrollHeight,ch=panel.clientHeight;
+  if(sh<=ch+1||matchMedia('(max-width:860px)').matches){rail.hidden=true;return;}
+  rail.hidden=false;
+  const rh=rail.clientHeight,th=Math.max(30,rh*ch/sh);
+  thumb.style.height=th+'px';
+  thumb.style.top=((panel.scrollTop/(sh-ch))*(rh-th))+'px';
+}
+panel.addEventListener('scroll',updBar);
+const pro=new ResizeObserver(updBar);pro.observe(panel);
+window.addEventListener('resize',updBar);
+let tdrag=null;
+thumb.addEventListener('pointerdown',e=>{e.stopPropagation();tdrag={y:e.clientY,st:panel.scrollTop};thumb.classList.add('on');thumb.setPointerCapture(e.pointerId);});
+thumb.addEventListener('pointermove',e=>{
+  if(!tdrag)return;
+  const sh=panel.scrollHeight,ch=panel.clientHeight,rh=rail.clientHeight,th=thumb.offsetHeight;
+  panel.scrollTop=tdrag.st+(e.clientY-tdrag.y)*(sh-ch)/Math.max(1,rh-th);
+});
+const tend=()=>{tdrag=null;thumb.classList.remove('on');};
+thumb.addEventListener('pointerup',tend);thumb.addEventListener('pointercancel',tend);
+rail.addEventListener('pointerdown',e=>{if(e.target!==rail)return;const rc=rail.getBoundingClientRect();panel.scrollTop+=(e.clientY<rc.top+thumb.offsetTop?-1:1)*panel.clientHeight*0.8;});
+updBar();
+const ro=new ResizeObserver(draw);ro.observe(fig);
+syncUI();
+}
+</script>
+</body>
+</html>
