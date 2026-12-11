@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パーシャルボリューム効果</title>
+<meta name="claude:search" content="CTのパーシャルボリューム効果を体験する教材．球を1個入れた立体の円柱ファントムを自由に回転させ，真横から見たスライスの切り方と，横断像を上から下までスクロールして，厚いスライスで球が薄くぼやける様子を確認できる．紺色の背景にシアンの操作パネル．">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 講義用の静かな教材．図が主役
+   IDEA: 展開図アプリと同じ紺地のビューア＋右の操作パネル
+   PICTURE: 回せる3Dファントム，真横からの切り方，CT横断像
+   COLOUR and TYPE: 紺地，シアンの操作色，スライスはピンク．Noto Sans JP
+   LAYOUT: 左に図，右に操作パネル，下に要点．狭い画面では縦積み */
+:root{color-scheme:dark;--bg:#060d1f;--ink:#e4eeff;--sub:#8ea6cc;--line:#1c3361;--panel:#0b1730;--grid:#16284d;--z0:#ff4f7e;--acc:#19c3ff}
+:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#030817;color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{padding:18px max(4vw,16px) 8px;max-width:1300px;margin:0 auto}
+h1{font-size:clamp(22px,3.2vw,32px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--sub);font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:8px max(4vw,16px) 28px;max-width:1300px;margin:0 auto}
+.fig{position:relative;aspect-ratio:1.7/1;max-height:66vh;min-height:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #19c3ff14,0 10px 40px #0008,inset 0 0 60px #19c3ff0d}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.under figure{margin:0;text-align:center;font-size:12px;color:var(--sub)}
+.sq{position:relative;aspect-ratio:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sq canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pre{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#pre button{font-size:13px;padding:0 2px;white-space:nowrap;overflow:hidden}
+#pre button[aria-pressed=true]{font-weight:400}
+.fc{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.zm{display:inline-flex;align-items:center;gap:4px}
+.zm button{min-height:32px;width:32px;padding:0;font-size:18px;line-height:1}
+.zm span{min-width:2.6em;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:5px;vertical-align:4px}
+#ct,#sv{touch-action:none;cursor:ns-resize;background:#000}
+.hint{margin:6px 2px 0;font-size:12px;color:var(--sub)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;align-self:start}
+.panel h2{font-size:16px;margin:0}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:2px}
+.row output{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns3{grid-template-columns:1fr 1fr 1fr}
+button{min-height:44px;font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:700;box-shadow:0 0 14px #19c3ff66}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.read{font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.read div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-bottom:2px}
+.read b{font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+.notes{grid-column:1/-1;font-size:15px}
+.notes ul{margin:4px 0 0;padding-left:1.2em}
+.notes li{margin:4px 0}
+.small{font-size:13px;color:var(--sub)}
+header p,.hint,.under,.notes{text-shadow:0 1px 3px #000c,0 0 8px #000a}
+.side{display:flex;flex-direction:column;gap:12px;align-self:start}
+.side>.panel{align-self:stretch}
+.expl{gap:8px}
+@media(min-width:861px){.wrap>div:first-child,.side{position:relative}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{aspect-ratio:auto;height:52vh}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>パーシャルボリューム効果</h1>
+<p>スライス厚が厚いほど，球は周りと平均化されて薄く・ぼやけて写ります．</p>
+</header>
+<div class="wrap">
+<div>
+<div class="fig" id="p3"><canvas id="g3" role="img" aria-label="円柱ファントムと球，スライスの立体表示"></canvas></div>
+<p class="hint">3D：ピンクのスライスをつかんで上下にドラッグ，またはホイールでスライスを移動．それ以外をドラッグすると回転．真横の図とCT像：クリック・上下ドラッグ・ホイールで移動．</p>
+<div class="under">
+<figure><div class="sq"><canvas id="sv"></canvas></div><figcaption>真横から見た切り方</figcaption></figure>
+<figure><div class="sq"><canvas id="ct"></canvas></div><figcaption class="fc"><span id="ctTag">CT横断像</span><span class="zm"><button id="zout" aria-label="縮小">－</button><span id="zv">×1</span><button id="zin" aria-label="拡大">＋</button></span></figcaption></figure>
+</div>
+<div class="legend">
+<span><i style="border-color:var(--z0)"></i>いまのスライス</span>
+<span><i style="border-color:var(--sub);border-top-style:dashed"></i>スライスの区切り</span>
+<span><i style="border-color:var(--ink)"></i>球（直径5 mm，100 HU）</span>
+</div>
+</div>
+<div class="side">
+<div class="panel">
+<h2>操作</h2>
+<div class="row"><label>スライス厚<output id="To"></output></label></div>
+<div class="btns" id="pre" style="margin-top:-8px"></div>
+<div class="row"><label for="pos">スライス位置（上→下）<output id="po"></output></label><input id="pos" type="range" min="0" max="10" step="1" value="5"></div>
+<div class="btns">
+<button id="play" aria-pressed="false">上から下へ再生</button>
+<button id="view">視点リセット</button>
+</div>
+<div class="read" id="read"></div>
+</div>
+<div class="panel expl">
+<h2>平均化の模式図</h2>
+<svg viewBox="0 0 300 268" role="img" aria-label="スライスに入る深さの異なる3本の円柱と，そのCT値の模式図" style="width:100%;height:auto;display:block">
+<text x="4" y="14" font-size="12" fill="#8ea6cc">z（体軸）</text>
+<rect x="22" y="40" width="208" height="60" fill="#ff4f7e" fill-opacity=".14"/>
+<rect x="42" y="22" width="36" height="138" fill="#d6e0ee"/><text x="60" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">100%</text><rect x="107" y="70" width="36" height="90" fill="#d6e0ee"/><text x="125" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">50%</text><rect x="172" y="85" width="36" height="75" fill="#d6e0ee"/><text x="190" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">25%</text>
+<rect x="22" y="40" width="208" height="60" fill="#ff4f7e" fill-opacity=".22"/>
+<line x1="22" x2="230" y1="40" y2="40" stroke="#ff7fa1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="22" x2="230" y1="100" y2="100" stroke="#ff7fa1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="240" x2="240" y1="42" y2="98" stroke="#ff7fa1" stroke-width="1.5"/><path d="M240 40l-4 7h8zM240 100l-4-7h8z" fill="#ff7fa1"/>
+<text x="247" y="64" font-size="12" fill="#ffc2d3">スライス</text><text x="247" y="80" font-size="12" fill="#ffc2d3">厚</text>
+<text x="238" y="130" font-size="12" fill="#8ea6cc">背景</text><text x="238" y="146" font-size="12" fill="#8ea6cc">0 HU</text>
+<rect x="22" y="196" width="208" height="70" rx="6" fill="#000"/>
+<rect x="22" y="196" width="208" height="70" rx="6" fill="rgb(64,64,64)" fill-opacity=".9"/>
+<circle cx="60" cy="222" r="19" fill="rgb(230,230,230)"/><text x="60" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">100 HU</text><circle cx="125" cy="222" r="19" fill="rgb(147,147,147)"/><text x="125" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">50 HU</text><circle cx="190" cy="222" r="19" fill="rgb(106,106,106)"/><text x="190" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">25 HU</text>
+<text x="238" y="216" font-size="12" fill="#8ea6cc">横断像</text>
+</svg>
+<p class="small" style="margin:0">円柱（100 HU）がスライスに入る割合だけ，CT値が平均化されます．</p>
+</div>
+</div>
+<div class="notes">
+<ul>
+<li><b>CT値が下がる</b>：1枚の画像のCT値は，スライス厚の範囲を平均した値です．スライスが球より厚いと，球（100 HU）と背景（0 HU）が混ざり，中心でも100 HUに届きません．</li>
+<li><b>大きさ・形が変わる</b>：球の縁は厚みが薄いため，平均すると値が低くなって背景に溶け，輪郭がぼけて小さく見えます．また厚いスライスでは，球の一部しか入らない上下のスライスにも薄く写り，体軸方向には実際より長く見えます．</li>
+<li><b>見落としにつながる</b>：スライス厚より小さい病変ほど薄くぼやけて見えにくくなります．小さな病変は薄いスライスで確認します．ただし薄いほどノイズは増えます．</li>
+</ul>
+<p class="small">球 100 HU，背景（水）0 HU．スライス感度は矩形，面内のぼけは無視した簡略モデルです．</p>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRE=[1,2.5,5,7.5,10],HU=100,WL=40,WW=160,R=50,HZ=30; // 半高 30 mm
+const SP=[{x:0,y:0,d:5,r:2.5}];
+const S={T:5,z:0,zoom:1};
+const ov=(h,z,T)=>Math.max(0,Math.min(h,z+T/2)-Math.max(-h,z-T/2))/T;
+const K=()=>Math.floor((HZ-S.T/2)/S.T); // スライス番号 -K..K（球の中心が z=0）
+const idx=()=>Math.round(S.z/S.T);
+
+/* CT画像 */
+function drawCT(){
+  const cv=$('ct'),w=cv.clientWidth;if(!w)return;
+  const N=Math.min(800,Math.round(w*Math.min(devicePixelRatio||1,2)));if(cv.width!==N){cv.width=N;cv.height=N}
+  const fov=110/S.zoom,px=fov/N,ctx=cv.getContext('2d'),img=ctx.createImageData(N,N),D=img.data,lo=WL-WW/2;
+  for(let j=0;j<N;j++){const y=(j+.5)*px-fov/2;for(let i=0;i<N;i++){const x=(i+.5)*px-fov/2;let v;
+    if(x*x+y*y>R*R)v=-1000;else{v=0;for(const s of SP){const dx=x-s.x,dy=y-s.y,q=s.r*s.r-dx*dx-dy*dy;if(q>0)v+=HU*ov(Math.sqrt(q),S.z,S.T)}}
+    const k=Math.max(0,Math.min(255,(v-lo)/WW*255)),o=(j*N+i)*4;D[o]=D[o+1]=D[o+2]=k;D[o+3]=255}}
+  ctx.putImageData(img,0,0);
+  { /* 球の中心のCT値（ROI） */
+    const sc=N/fov,d=N/w*Math.min(1,w/320),cx=N/2,cy=N/2,fr=ov(SP[0].r,S.z,S.T),pk=HU*fr;
+    ctx.setLineDash([4*d,3*d]);ctx.strokeStyle='#19c3ff';ctx.lineWidth=1.5*d;
+    ctx.beginPath();ctx.arc(cx,cy,1.5*sc,0,7);ctx.stroke();ctx.setLineDash([]);
+    const t=`${HU} HU × ${(fr*100).toFixed(0)}% ＝ ${pk.toFixed(0)} HU`;ctx.font=`700 ${15*d}px "Noto Sans JP",sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
+    const ty=cy-5.5*sc,tw=ctx.measureText(t).width+12*d;
+    ctx.fillStyle='rgba(6,13,31,.75)';ctx.fillRect(cx-tw/2,ty-20*d,tw,22*d);
+    ctx.fillStyle='#19c3ff';ctx.fillText(t,cx,ty);
+    ctx.font=`${12*d}px "Noto Sans JP",sans-serif`;ctx.textBaseline='top';
+    const c2='球の割合で平均化された中心のCT値',w2=ctx.measureText(c2).width+12*d;
+    ctx.fillStyle='rgba(6,13,31,.75)';ctx.fillRect(cx-w2/2,N-26*d,w2,20*d);
+    ctx.fillStyle='#8ea6cc';ctx.fillText(c2,cx,N-23*d);
+  }
+}
+
+
+/* 真横 */
+let SVK=1;
+function drawSV(){
+  const cv=$('sv'),w=cv.clientWidth;if(!w)return;
+  const dpr=Math.min(devicePixelRatio||1,2),N=Math.round(w*dpr);if(cv.width!==N){cv.width=N;cv.height=N}
+  const c=cv.getContext('2d'),k=N/(2*R+24),cx=N/2,cy=N/2,Y=z=>cy-z*k;SVK=k/dpr;
+  c.fillStyle='#0b1730';c.fillRect(0,0,N,N);
+  c.fillStyle='#16284d';c.fillRect(cx-R*k,Y(HZ),2*R*k,2*HZ*k);
+  c.fillStyle='#e8e8e8';c.beginPath();c.arc(cx,cy,SP[0].r*k,0,7);c.fill();
+  const m=K();c.strokeStyle='rgba(142,166,204,.55)';c.lineWidth=Math.max(1,dpr*.8);c.setLineDash([4*dpr,4*dpr]);c.beginPath();
+  for(let n=-m;n<=m+1;n++){const y=Y(n*S.T-S.T/2);c.moveTo(cx-R*k,y);c.lineTo(cx+R*k,y)}c.stroke();c.setLineDash([]);
+  const t=Y(S.z+S.T/2),b=Y(S.z-S.T/2);c.fillStyle='rgba(255,79,126,.4)';c.fillRect(cx-R*k,t,2*R*k,b-t);
+  c.strokeStyle='#ff7fa1';c.lineWidth=2*dpr;c.strokeRect(cx-R*k,t,2*R*k,b-t);
+  const fz=dpr*Math.min(1,w/320);c.font=`${13*fz}px "Noto Sans JP",sans-serif`;c.fillStyle='#ffc2d3';c.textAlign='center';c.textBaseline='bottom';
+  c.fillText(`厚さ ${S.T} mm`,cx,Math.max(Y(HZ)-6*dpr,18*dpr));
+  c.fillStyle='#aaa';c.textBaseline='top';c.fillText(`直径${2*R} mm × 高さ${2*HZ} mm`,cx,Y(-HZ)+6*fz);
+}
+const sv=$('sv');let sdy=null;
+const svSet=e=>{const r=sv.getBoundingClientRect();setN(Math.round(((r.height/2)-(e.clientY-r.top))/SVK/S.T))};
+sv.addEventListener('pointerdown',e=>{sdy=1;sv.setPointerCapture(e.pointerId);svSet(e)});
+sv.addEventListener('pointermove',e=>{if(sdy)svSet(e)});
+['pointerup','pointercancel'].forEach(t=>sv.addEventListener(t,()=>sdy=null));
+
+/* 3D */
+const cv3=$('g3'),ren=new THREE.WebGLRenderer({canvas:cv3,antialias:true});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.setClearColor(0x0b1730);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,1,2000);
+cam.position.set(110,90,150);
+const ctl=new THREE.OrbitControls(cam,cv3);ctl.enableDamping=true;ctl.enableZoom=false;
+$('view').addEventListener('click',()=>{cam.position.set(110,90,150);ctl.target.set(0,0,0);ctl.update()});
+scene.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(100,200,150);scene.add(dl);
+const cyl=new THREE.Mesh(new THREE.CylinderGeometry(R,R,HZ*2,64,1,true),new THREE.MeshPhongMaterial({color:0x7fb2d9,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));scene.add(cyl);
+const rimM=new THREE.LineBasicMaterial({color:0x9fc4e0});
+[-HZ,HZ].forEach(y=>{const g=new THREE.BufferGeometry().setFromPoints(Array.from({length:97},(_,i)=>new THREE.Vector3(R*Math.cos(i/96*6.2832),y,R*Math.sin(i/96*6.2832))));scene.add(new THREE.Line(g,rimM))});
+SP.forEach(s=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s.r,32,16),new THREE.MeshPhongMaterial({color:0xf0f0f0}));m.position.set(s.x,0,s.y);scene.add(m)});
+const slab=new THREE.Mesh(new THREE.CylinderGeometry(R+1,R+1,1,64),new THREE.MeshPhongMaterial({color:0xff4f7e,transparent:true,opacity:.38,depthWrite:false}));scene.add(slab);
+const slabE=new THREE.Group(),eM=new THREE.LineBasicMaterial({color:0xff7fa1});
+[-0.5,0.5].forEach(y=>slabE.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:96},(_,i)=>new THREE.Vector3((R+1)*Math.cos(i/96*6.2832),y,(R+1)*Math.sin(i/96*6.2832)))),eM)));scene.add(slabE);
+function size3(){const p=$('p3'),w=p.clientWidth,h=p.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const hit=new THREE.Mesh(new THREE.CylinderGeometry(R+4,R+4,1,32),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));scene.add(hit);
+function placeSlab(){[slab,slabE].forEach(o=>{o.scale.y=S.T;o.position.y=S.z});hit.scale.y=Math.max(S.T,6);hit.position.y=S.z}
+/* 3D：スライスをドラッグ・ホイールで上下に移動 */
+{
+  const rc=new THREE.Raycaster(),v=new THREE.Vector2();
+  const ray=e=>{const r=cv3.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v,cam)};
+  const planeY=e=>{ray(e);const n=new THREE.Vector3(cam.position.x,0,cam.position.z).normalize();const p=new THREE.Plane(n,0),q=new THREE.Vector3();return rc.ray.intersectPlane(p,q)?q.y:null};
+  let dragS=false;
+  $('p3').addEventListener('pointerdown',e=>{ray(e);if(rc.intersectObject(hit).length){dragS=true;e.stopPropagation();e.preventDefault();cv3.style.cursor='ns-resize'}},true);
+  window.addEventListener('pointermove',e=>{if(!dragS)return;const y=planeY(e);if(y!=null)setN(Math.round(y/S.T))});
+  window.addEventListener('pointerup',()=>{if(dragS){dragS=false;cv3.style.cursor=''}});
+  cv3.addEventListener('pointermove',e=>{if(dragS)return;ray(e);cv3.style.cursor=rc.intersectObject(hit).length?'ns-resize':'grab'});
+  cv3.addEventListener('wheel',e=>{e.preventDefault();setN(idx()+(e.deltaY>0?-1:1))},{passive:false});
+}
+(function loop(){ctl.update();ren.render(scene,cam);requestAnimationFrame(loop)})();
+
+/* 操作 */
+$('pre').innerHTML=PRE.map(t=>`<button data-t="${t}">${t} mm</button>`).join('');
+let pend=false;
+function update(){pend=false;
+  const m=K(),n=idx();
+  $('pos').min=-m;$('pos').max=m;$('pos').value=-n; // 左が上
+  $('To').textContent=S.T+' mm';$('po').textContent=`${m-n+1}/${2*m+1}枚目`;
+  $('ctTag').textContent='CT横断像';
+  const f=ov(SP[0].r,S.z,S.T);
+  $('read').innerHTML=`<div>位置 z<b>${S.z>0?'+':''}${S.z.toFixed(1)} mm</b></div><div>枚数<b>${2*m+1} 枚</b></div><div>スライス内の球の割合（中心）<b>${(f*100).toFixed(0)}%</b></div><div>中心のCT値（平均）<b>${HU}×${(f*100).toFixed(0)}% ＝ ${(HU*f).toFixed(0)} HU</b></div>`;
+  document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===S.T));
+  placeSlab();drawCT();drawSV()}
+const go=()=>{if(!pend){pend=true;requestAnimationFrame(update)}};
+function setN(n){const m=K();n=Math.max(-m,Math.min(m,n));S.z=n*S.T;go()}
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=S.z;S.T=+b.dataset.t;setN(Math.round(z/S.T))});
+$('pos').addEventListener('input',e=>setN(-(+e.target.value)));
+const ct=$('ct');
+[ct,sv].forEach(el=>el.addEventListener('wheel',e=>{e.preventDefault();setN(idx()+(e.deltaY>0?-1:1))},{passive:false}));
+let dy=null,acc=0;
+ct.addEventListener('pointerdown',e=>{dy=e.clientY;acc=0;ct.setPointerCapture(e.pointerId)});
+ct.addEventListener('pointermove',e=>{if(dy==null)return;acc+=e.clientY-dy;dy=e.clientY;const st=Math.trunc(acc/10);if(st){acc-=st*10;setN(idx()-st)}});
+['pointerup','pointercancel'].forEach(t=>ct.addEventListener(t,()=>dy=null));
+const ZL=[1,1.5,2,3,4];
+const setZ=d=>{const i=Math.max(0,Math.min(ZL.length-1,ZL.indexOf(S.zoom)+d));S.zoom=ZL[i];$('zv').textContent='×'+S.zoom;go()};
+$('zin').addEventListener('click',()=>setZ(1));$('zout').addEventListener('click',()=>setZ(-1));
+let timer=null;
+$('play').addEventListener('click',()=>{const b=$('play');
+  if(timer){clearInterval(timer);timer=null;b.setAttribute('aria-pressed','false');b.textContent='上から下へ再生';return}
+  b.setAttribute('aria-pressed','true');b.textContent='■ 停止';setN(K());
+  timer=setInterval(()=>{const n=idx();if(n<=-K()){setN(K())}else setN(n-1)},Math.max(60,3000/(2*K()+1)))});
+const ro=new ResizeObserver(()=>{size3();go()});ro.observe($('p3'));ro.observe(ct);ro.observe($('sv'));
+size3();update();
+}
+</script>
+</body>
+</html>
