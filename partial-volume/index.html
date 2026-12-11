@@ -20,9 +20,13 @@ header{padding:18px max(4vw,16px) 8px;max-width:1300px;margin:0 auto}
 h1{font-size:clamp(22px,3.2vw,32px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
 header p{margin:0;color:var(--sub);font-size:14px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:8px max(4vw,16px) 28px;max-width:1300px;margin:0 auto}
-.fig{position:relative;aspect-ratio:1.7/1;max-height:66vh;min-height:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #19c3ff14,0 10px 40px #0008,inset 0 0 60px #19c3ff0d}
+.fig{position:relative;aspect-ratio:2.4/1;max-height:46vh;min-height:240px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #19c3ff14,0 10px 40px #0008,inset 0 0 60px #19c3ff0d}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.under{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.under .sch{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px;text-align:left}
+.under .sch svg{width:100%;height:auto;display:block}
+.under .sch p{margin:0;font-size:12px;line-height:1.5}
+@media(max-width:600px){.under{grid-template-columns:repeat(2,minmax(0,1fr))}.under>figure:last-child{grid-column:1/-1}.under .sch{aspect-ratio:auto;max-width:300px;margin:0 auto}}
 .under figure{margin:0;text-align:center;font-size:12px;color:var(--sub)}
 .sq{position:relative;aspect-ratio:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sq canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -59,7 +63,7 @@ header p,.hint,.under,.notes{text-shadow:0 1px 3px #000c,0 0 8px #000a}
 .side>.panel{align-self:stretch}
 .expl{gap:8px}
 @media(min-width:861px){.wrap>div:first-child,.side{position:relative}}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{aspect-ratio:auto;height:52vh}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{aspect-ratio:auto;height:36vh;min-height:220px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -75,6 +79,22 @@ header p,.hint,.under,.notes{text-shadow:0 1px 3px #000c,0 0 8px #000a}
 <div class="under">
 <figure><div class="sq"><canvas id="sv"></canvas></div><figcaption>真横から見た切り方</figcaption></figure>
 <figure><div class="sq"><canvas id="ct"></canvas></div><figcaption class="fc"><span id="ctTag">CT横断像</span><span class="zm"><button id="zout" aria-label="縮小">－</button><span id="zv">×1</span><button id="zin" aria-label="拡大">＋</button></span></figcaption></figure>
+<figure><div class="sq sch"><svg viewBox="0 0 300 268" role="img" aria-label="スライスに入る深さの異なる3本の円柱と，そのCT値の模式図">
+<text x="4" y="14" font-size="12" fill="#8ea6cc">z（体軸）</text>
+<rect x="22" y="40" width="208" height="60" fill="#ff4f7e" fill-opacity=".14"/>
+<rect x="42" y="22" width="36" height="138" fill="#d6e0ee"/><text x="60" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">100%</text><rect x="107" y="70" width="36" height="90" fill="#d6e0ee"/><text x="125" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">50%</text><rect x="172" y="85" width="36" height="75" fill="#d6e0ee"/><text x="190" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">25%</text>
+<rect x="22" y="40" width="208" height="60" fill="#ff4f7e" fill-opacity=".22"/>
+<line x1="22" x2="230" y1="40" y2="40" stroke="#ff7fa1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="22" x2="230" y1="100" y2="100" stroke="#ff7fa1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="240" x2="240" y1="42" y2="98" stroke="#ff7fa1" stroke-width="1.5"/><path d="M240 40l-4 7h8zM240 100l-4-7h8z" fill="#ff7fa1"/>
+<text x="247" y="64" font-size="12" fill="#ffc2d3">スライス</text><text x="247" y="80" font-size="12" fill="#ffc2d3">厚</text>
+<text x="238" y="130" font-size="12" fill="#8ea6cc">背景</text><text x="238" y="146" font-size="12" fill="#8ea6cc">0 HU</text>
+<rect x="22" y="196" width="208" height="70" rx="6" fill="#000"/>
+<rect x="22" y="196" width="208" height="70" rx="6" fill="rgb(64,64,64)" fill-opacity=".9"/>
+<circle cx="60" cy="222" r="19" fill="rgb(230,230,230)"/><text x="60" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">100 HU</text><circle cx="125" cy="222" r="19" fill="rgb(147,147,147)"/><text x="125" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">50 HU</text><circle cx="190" cy="222" r="19" fill="rgb(106,106,106)"/><text x="190" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">25 HU</text>
+<text x="238" y="216" font-size="12" fill="#8ea6cc">横断像</text>
+</svg>
+<p>円柱（100 HU）がスライスに入る割合だけ，CT値が平均化されます．</p></div><figcaption>平均化の模式図</figcaption></figure>
 </div>
 <div class="legend">
 <span><i style="border-color:var(--z0)"></i>いまのスライス</span>
@@ -93,25 +113,6 @@ header p,.hint,.under,.notes{text-shadow:0 1px 3px #000c,0 0 8px #000a}
 <button id="view">視点リセット</button>
 </div>
 <div class="read" id="read"></div>
-</div>
-<div class="panel expl">
-<h2>平均化の模式図</h2>
-<svg viewBox="0 0 300 268" role="img" aria-label="スライスに入る深さの異なる3本の円柱と，そのCT値の模式図" style="width:100%;height:auto;display:block">
-<text x="4" y="14" font-size="12" fill="#8ea6cc">z（体軸）</text>
-<rect x="22" y="40" width="208" height="60" fill="#ff4f7e" fill-opacity=".14"/>
-<rect x="42" y="22" width="36" height="138" fill="#d6e0ee"/><text x="60" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">100%</text><rect x="107" y="70" width="36" height="90" fill="#d6e0ee"/><text x="125" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">50%</text><rect x="172" y="85" width="36" height="75" fill="#d6e0ee"/><text x="190" y="182" text-anchor="middle" font-size="13" fill="#e4eeff">25%</text>
-<rect x="22" y="40" width="208" height="60" fill="#ff4f7e" fill-opacity=".22"/>
-<line x1="22" x2="230" y1="40" y2="40" stroke="#ff7fa1" stroke-width="1.5" stroke-dasharray="5 4"/>
-<line x1="22" x2="230" y1="100" y2="100" stroke="#ff7fa1" stroke-width="1.5" stroke-dasharray="5 4"/>
-<line x1="240" x2="240" y1="42" y2="98" stroke="#ff7fa1" stroke-width="1.5"/><path d="M240 40l-4 7h8zM240 100l-4-7h8z" fill="#ff7fa1"/>
-<text x="247" y="64" font-size="12" fill="#ffc2d3">スライス</text><text x="247" y="80" font-size="12" fill="#ffc2d3">厚</text>
-<text x="238" y="130" font-size="12" fill="#8ea6cc">背景</text><text x="238" y="146" font-size="12" fill="#8ea6cc">0 HU</text>
-<rect x="22" y="196" width="208" height="70" rx="6" fill="#000"/>
-<rect x="22" y="196" width="208" height="70" rx="6" fill="rgb(64,64,64)" fill-opacity=".9"/>
-<circle cx="60" cy="222" r="19" fill="rgb(230,230,230)"/><text x="60" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">100 HU</text><circle cx="125" cy="222" r="19" fill="rgb(147,147,147)"/><text x="125" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">50 HU</text><circle cx="190" cy="222" r="19" fill="rgb(106,106,106)"/><text x="190" y="258" text-anchor="middle" font-size="12" fill="#e4eeff">25 HU</text>
-<text x="238" y="216" font-size="12" fill="#8ea6cc">横断像</text>
-</svg>
-<p class="small" style="margin:0">円柱（100 HU）がスライスに入る割合だけ，CT値が平均化されます．</p>
 </div>
 </div>
 <div class="notes">
