@@ -24,7 +24,7 @@ header p{margin:0;color:var(--sub);font-size:14px}
 .fig{position:relative;aspect-ratio:1.7/1;max-height:66vh;min-height:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #19c3ff14,0 10px 40px #0008,inset 0 0 60px #19c3ff0d}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .hint{margin:6px 2px 0;font-size:12px;color:var(--sub)}
-.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:600px;margin:10px auto 0}
+.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
 .sub{margin:0;text-align:center;font-size:12px;color:var(--sub)}
 .sub div{position:relative;aspect-ratio:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .sub canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -54,8 +54,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .status{position:absolute;left:10px;top:10px;font-size:14px;font-weight:700;padding:4px 10px;border-radius:6px;background:rgba(255,224,102,.92);color:#1a1400;z-index:1}
 .status.off{background:rgba(120,135,155,.85);color:#fff}
 @media(min-width:861px){
-  .wrap>div:first-child{position:relative;top:12px;align-self:start}
-  .pwrap{position:relative;top:12px;align-self:start}
+  .wrap>div:first-child{position:relative;align-self:start}
+  .pwrap{position:relative;align-self:start}
   .panel{max-height:calc(100vh - 112px);overflow-y:auto;scrollbar-width:none;padding-right:26px}
   .panel::-webkit-scrollbar{display:none}
   .rail{position:absolute;top:12px;bottom:12px;right:7px;width:10px;border-radius:5px;background:#16284d;cursor:pointer}
@@ -80,8 +80,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <span><i style="background:#3d8bff"></i>X線管球</span>
 <span><i style="background:#f08a24"></i>検出器</span>
 <span><i style="background:#ffe066"></i>X線（ファンビーム）</span>
-<span><i style="background:#d08a4a"></i>スリップリング</span>
-<span><i style="background:#30343c;outline:1px solid #8a90a0"></i>ブラシ（固定側）</span>
+<span><i style="background:#d08a4a"></i>スリップリング（銅トラック）</span>
+<span><i style="background:#8a8270"></i>絶縁体ドラム</span>
+<span><i style="background:#2a2c31;outline:1px solid #8a90a0"></i>カーボンブラシ（固定側）</span>
 <span><i style="background:#5b6170"></i>電源（固定側）</span>
 <span><i style="background:#6dffb0;border-radius:50%"></i>電流の流れ</span>
 </div>
@@ -101,6 +102,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <button id="bCur" aria-pressed="true">電流表示</button>
 <button id="bBeam" aria-pressed="true">X線表示</button>
 <button id="bReset">視点リセット</button>
+<button id="bSlow" aria-pressed="false" style="grid-column:1/-1">スロー表示</button>
 </div>
 <div class="row"><label for="rs">回転速度（1回転の表示時間）<output id="rsv"></output></label><input id="rs" type="range" min="10" max="60" value="30"></div>
 <div class="row"><label for="op">筐体の透明度<output id="opv"></output></label><input id="op" type="range" min="0" max="100" value="85"></div>
@@ -111,13 +113,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <div class="notes">
 <ul>
 <li><b>スリップリング</b>：回転側に付いたリングに，固定側のブラシをばねで押し当てて電気を送る機構です．接触が滑りながら続くので，回転しても配線がねじれません．電車のパンタグラフと架線のように，滑りながら接触を保つ仕組みです．</li>
-<li>この図は，銅のリングを回転フレームの背面（ドラム）に固定し，管球・検出器と一体で回し，ブラシを固定側に置く構成です．リングを固定側，ブラシを回転側に置く構成の装置もあります．</li>
+<li>この図は，絶縁体のドラムの外周に溝を彫って銅のトラック（リング）を埋め込み，ドラムを回転フレームに固定して管球・検出器と一体で回し，ブラシを固定側に置く構成です．リングどうしは絶縁体で隔てられています．リングを固定側，ブラシを回転側に置く構成の装置もあります．</li>
 <li>リングは全周がつながった導体なので，ブラシがどの位置に触れていても，電気はリングを通って回転側の取り出し口に届きます（図では接点から両回りに流れる粒で表しています）．</li>
-<li><b>なめらかに回る理由</b>：リングの表面はなめらかに仕上げられており，ブラシはばねで軽く押し当てられているだけです．ブラシの接触面もリングに沿う形なので，引っかからずに滑り続けます．</li>
+<li><b>なめらかに回る理由</b>：トラックの表面はなめらかに仕上げられており，カーボンブラシはばねで軽く押し当てられているだけです．ブラシの先端は使ううちにすり減ってトラックの円弧に沿う形になるので，引っかからずに滑り続けます．カーボンブラシは摩耗するため交換部品です．</li>
+<li><b>拡大図</b>：手前のブラシの中心で切った断面です．接触面で光る小さな点は，実際に触れている接触点を表します（接触は面全体ではなく，表面の小さな点で起こります）．手前のブラシは電源から回転側へ，奥のブラシは回転側から電源へ戻る電流です．トラック上の白い目印の動きで滑りを示しています．回転が速くて目印の動きが分かりにくいときは，「スロー表示」ですべての図を1/10の速さにできます．</li>
 <li><b>ケーブル接続</b>：回転部と固定部を直接ケーブルでつなぐと，1回転ごとに止まって逆回転（巻き戻し）が必要になり，その間は撮影できません．</li>
 <li>スリップリングによって連続回転が可能になり，寝台を動かしながら撮影するヘリカルスキャンが実現しました．</li>
 </ul>
-<p class="small">形状・寸法・速度は模式的なものです．リングの本数・位置，配線は簡略化しています．</p>
+<p class="small">形状・寸法・速度は模式的なものです．リングの本数・位置，配線は簡略化しています．ドラム型か円盤型か，溝の形・寸法は機種によって異なります．</p>
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -125,8 +128,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <script>
 {
 const $=id=>document.getElementById(id);
-const TAU=Math.PI*2,HP=Math.PI/2,RR=62,RS=[84,84],TR=2.5,ZR=[-6,-13],RT=56,RD=63,PHB=[-HP,-HP+0.14],NP=40;
-const S={mode:'slip',rotSec:3,run:true,cur:true,xr:true,th:0,dir:1,scans:0,ph:0};
+const TAU=Math.PI*2,HP=Math.PI/2,RR=62,RS=[84,84],TR=2.5,ZR=[-6,-13],RT=56,RD=63,PHB=[-HP,-HP+0.14],NP=40,RK=86.6,RI=82,RO=87.6,GW=4;
+const S={mode:'slip',rotSec:3,run:true,cur:true,xr:true,th:0,dir:1,scans:0,ph:0,zt:0};
 
 /* 3D */
 const fig=$('fig'),ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -152,16 +155,27 @@ const rimM=new THREE.LineBasicMaterial({color:0x9fb3c8,transparent:true,opacity:
 [92,36].forEach(r=>[-24,20].forEach(z=>{const g=new THREE.BufferGeometry().setFromPoints(Array.from({length:97},(_,i)=>new THREE.Vector3(r*Math.cos(i/96*TAU),r*Math.sin(i/96*TAU),z)));scene.add(new THREE.Line(g,rimM))}));
 const psu=new THREE.Mesh(new THREE.BoxGeometry(44,14,22),ph(0x5b6170,{shininess:40}));psu.position.set(0,-111,-13);scene.add(psu);
 const slipFix=new THREE.Group();scene.add(slipFix);
-/* ブラシ：支持棒の先にばね，その先にブラシ．ばねがブラシをリングへ押し当て，わずかな凹凸に合わせて伸び縮みする */
-const HE=104,brushes=[];
+/* カーボンブラシ：支持棒の先にばね，その先にカーボン．先端はトラックの円弧（半径RK）に沿う曲面で，ばねで溝の底のトラックへ押し当てる */
+const HE=104,TP=RK+7,BA=Math.asin(2.5/RK),HS=TP+7,carbonM=ph(0x3a3d44,{shininess:5,side:THREE.DoubleSide}),bGroups=[],LEAD=[[-3.5,HS+6],[-5.5,TP+3],[-2.5,TP-2]];
+const leadCurve=()=>new THREE.CatmullRomCurve3(LEAD.map(p=>new THREE.Vector3(p[0],p[1],0)));
+/* ばねの力の矢印（拡大図だけに表示） */
+const fArrow=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(4.8,HS-0.6,-1),HS-TP-0.6,0xffd166,1.6,1.2);fArrow.visible=false;
 PHB.forEach((c,i)=>{const z=ZR[i],g=new THREE.Group();g.position.z=z;g.rotation.z=c-HP;slipFix.add(g);/* ローカル +y が外向き（半径方向） */
-  const b0=RS[i]+TR+2.5-1.2,b=new THREE.Mesh(new THREE.BoxGeometry(5,5,6),ph(0x30343c));b.position.y=b0;g.add(b);
-  const hl=new THREE.Curve();hl.getPoint=t=>new THREE.Vector3(1.8*Math.cos(t*TAU*6),t,1.8*Math.sin(t*TAU*6));
-  const sp=new THREE.Mesh(new THREE.TubeGeometry(hl,160,0.35,6,false),ph(0xb8c2d4,{shininess:80}));g.add(sp);
-  const hs=b0+2.5+7,h=new THREE.Mesh(new THREE.BoxGeometry(2,HE-hs,2),ph(0x8892a6));h.position.y=(hs+HE)/2;g.add(h);
-  const plate=new THREE.Mesh(new THREE.BoxGeometry(5,1,6),ph(0x8892a6));plate.position.y=hs;g.add(plate);
-  brushes.push({b,sp,b0,hs,i})});
-function moveBrushes(){brushes.forEach(o=>{const y=o.b0+1.2*(1+Math.sin(S.th*22+o.i*1.7))/2,t=y+2.5;o.b.position.y=y;o.sp.position.y=t;o.sp.scale.y=o.hs-t})}
+  const s=new THREE.Shape();
+  s.moveTo(RK*Math.cos(HP+BA),RK*Math.sin(HP+BA));s.absarc(0,0,RK,HP+BA,HP-BA,true);s.lineTo(2.5,TP);s.lineTo(-2.5,TP);s.closePath();
+  const bg=new THREE.ExtrudeGeometry(s,{depth:3.4,bevelEnabled:false,curveSegments:32});bg.translate(0,0,-1.7);
+  g.add(new THREE.Mesh(bg,carbonM));
+  const hl=new THREE.Curve();hl.getPoint=t=>new THREE.Vector3(1.5*Math.cos(t*TAU*6),t,1.5*Math.sin(t*TAU*6));
+  const sp=new THREE.Mesh(new THREE.TubeGeometry(hl,160,0.3,6,false),ph(0xb8c2d4,{shininess:80}));sp.position.y=TP;sp.scale.y=HS-TP;g.add(sp);
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(5,1,4),ph(0x8892a6));plate.position.y=HS;g.add(plate);
+  const h=new THREE.Mesh(new THREE.BoxGeometry(2,HE-HS,2),ph(0x8892a6));h.position.y=(HS+HE)/2;g.add(h);
+  /* リード線：カーボンから電気を取り出す */
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(leadCurve(),24,0.35,6),ph(0x5fa889)));
+  if(!i)g.add(fArrow);
+  g.updateMatrixWorld(true);bGroups.push(g)});
+const toW=(g,x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(g.matrixWorld);
+/* 電流の入口：リード線 → カーボンの中 → 接触面（ワールド座標） */
+const PRE=bGroups.map(g=>leadCurve().getPoints(16).concat([new THREE.Vector3(-1.6,TP-4,0),new THREE.Vector3(-1,RK+0.3,0)]).map(v=>{v.applyMatrix4(g.matrixWorld);return[v.x,v.y,v.z]}));
 const anchor=new THREE.Mesh(new THREE.BoxGeometry(8,6,8),ph(0x8892a6));anchor.position.set(0,-100,-12);scene.add(anchor);
 // 回転部
 const rot=new THREE.Group();scene.add(rot);
@@ -173,14 +187,18 @@ const fs=new THREE.Shape();fs.moveTo(0,RT-2);for(let a=0.45;a>=-0.451;a-=0.05)fs
 const fan=new THREE.Mesh(new THREE.ShapeGeometry(fs),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));fan.position.z=9;rot.add(fan);
 const slipRot=new THREE.Group();rot.add(slipRot);
 const ringM=ph(0xd08a4a,{shininess:90,specular:0xffe0b0,side:THREE.DoubleSide});
-/* 銅のリング（断面が丸い輪）を回転フレームの外周に支持金具で固定．真正面からも見えるよう半径を変えて2本 */
-const brM=ph(0x8fa3c8);
-RS.forEach((r,i)=>{const z=ZR[i];for(let k=0;k<8;k++){const a=(k+i*.5)/8*TAU,b=new THREE.Mesh(new THREE.BoxGeometry(2.4,r-72,2.4),brM);const rm=(r+72)/2;b.position.set(rm*Math.cos(a),rm*Math.sin(a),z);b.rotation.z=a-HP;slipRot.add(b);const p=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.4,Math.abs(z)),brM);p.position.set(73*Math.cos(a),73*Math.sin(a),z/2);slipRot.add(p)}});
-RS.forEach((r,i)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,TR,20,160),ringM);t.position.z=ZR[i];slipRot.add(t)});
+/* 絶縁体のドラムの外周に溝を2本彫り，溝の底に銅のトラック（リング）を埋め込む．ドラムは支持金具で回転フレームに固定 */
+const brM=ph(0x8fa3c8),ZC=(ZR[0]+ZR[1])/2;
+for(let k=0;k<8;k++){const a=k/8*TAU,b=new THREE.Mesh(new THREE.BoxGeometry(2.4,RI-72,2.4),brM);const rm=(RI+72)/2;b.position.set(rm*Math.cos(a),rm*Math.sin(a),ZC);b.rotation.z=a-HP;slipRot.add(b);const p=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.4,Math.abs(ZC)),brM);p.position.set(73*Math.cos(a),73*Math.sin(a),ZC/2);slipRot.add(p)}
+function lathe(prof,mat){const g=new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),240);g.rotateX(HP);const m=new THREE.Mesh(g,mat);slipRot.add(m);return m}
+const G=ZR.map(z=>[z-GW/2,z+GW/2]).sort((a,b)=>a[0]-b[0]),RB=RK-0.6,insM=ph(0x8a8270,{shininess:10,side:THREE.DoubleSide});
+lathe([[RI,-17],[RO,-17],[RO,G[0][0]],[RB,G[0][0]],[RB,G[0][1]],[RO,G[0][1]],[RO,G[1][0]],[RB,G[1][0]],[RB,G[1][1]],[RO,G[1][1]],[RO,-2],[RI,-2],[RI,-17]],insM);
+ZR.forEach(z=>lathe([[RB,z-GW/2],[RK,z-GW/2],[RK,z+GW/2],[RB,z+GW/2],[RB,z-GW/2]],ringM));
+if(0)RS.forEach((r,i)=>{const z=ZR[i];for(let k=0;k<8;k++){const a=(k+i*.5)/8*TAU,b=new THREE.Mesh(new THREE.BoxGeometry(2.4,r-72,2.4),brM);const rm=(r+72)/2;b.position.set(rm*Math.cos(a),rm*Math.sin(a),z);b.rotation.z=a-HP;slipRot.add(b);const p=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.4,Math.abs(z)),brM);p.position.set(73*Math.cos(a),73*Math.sin(a),z/2);slipRot.add(p)}});
 /* ブラシとリングの接点の光（パンタグラフの接触点にあたる） */
-const sparks=PHB.map((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,16,8),new THREE.MeshBasicMaterial({color:0x6dffb0,transparent:true,opacity:.8,depthTest:false}));m.position.set((RS[i]+TR)*Math.cos(c),(RS[i]+TR)*Math.sin(c),ZR[i]);m.renderOrder=10;scene.add(m);return m});
+const sparks=PHB.map((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,16,8),new THREE.MeshBasicMaterial({color:0x6dffb0,transparent:true,opacity:.8,depthTest:false}));m.position.set(RK*Math.cos(c),RK*Math.sin(c),ZR[i]);m.renderOrder=10;scene.add(m);return m});
 const wM=ph(0x5fa889);
-ZR.forEach((z,i)=>{const pts=[[0,RS[i],z],[0,72,z],[0,72,4],[i?3:-3,RT+3,4]].map(a=>new THREE.Vector3(...a)),cp=new THREE.CurvePath();for(let k=1;k<pts.length;k++)cp.add(new THREE.LineCurve3(pts[k-1],pts[k]));slipRot.add(new THREE.Mesh(new THREE.TubeGeometry(cp,48,1,8,false),wM))});
+ZR.forEach((z,i)=>{const pts=[[0,RB,z],[0,72,z],[0,72,4],[i?3:-3,RT+3,4]].map(a=>new THREE.Vector3(...a)),cp=new THREE.CurvePath();for(let k=1;k<pts.length;k++)cp.add(new THREE.LineCurve3(pts[k-1],pts[k]));slipRot.add(new THREE.Mesh(new THREE.TubeGeometry(cp,48,1,8,false),wM))});
 const cableM=ph(0x6b7a99);let cableMesh=null;
 const pts=new Float32Array(NP*4*3),pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pts,3));
 const parts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x6dffb0,size:4,sizeAttenuation:true,transparent:true,depthTest:false}));parts.renderOrder=9;scene.add(parts);
@@ -188,7 +206,28 @@ const tbBox=$('tbBox'),ren3=new THREE.WebGLRenderer({antialias:true,alpha:true})
 const cam3=new THREE.PerspectiveCamera(40,1,1,1000);rot.add(cam3);cam3.position.set(70,108,72);rot.updateMatrixWorld();cam3.lookAt(0,68,-1);
 const brBox=$('brBox'),ren2=new THREE.WebGLRenderer({antialias:true,alpha:true});
 ren2.setPixelRatio(Math.min(devicePixelRatio||1,2));brBox.prepend(ren2.domElement);
-const cam2=new THREE.PerspectiveCamera(34,1,1,1000),cT=new THREE.Vector3(2,-92,-9.5);cam2.position.set(-62,-64,-88);cam2.lookAt(cT);
+/* ブラシ接触部の拡大：手前のブラシの中心で切った断面を斜め下から．ドラッグで回転 */
+const cam2=new THREE.PerspectiveCamera(28,1,1,1000),cT=new THREE.Vector3(3,-92.5,-9);cam2.position.set(3-68,-92.5-27,-9-45);
+const ctl2=new THREE.OrbitControls(cam2,ren2.domElement);ctl2.target.copy(cT);ctl2.enablePan=true;ctl2.screenSpacePanning=true;ctl2.enableZoom=true;ctl2.enableDamping=true;ctl2.minDistance=12;ctl2.maxDistance=220;ctl2.update();
+/* ダブルクリック（ダブルタップ）で拡大図の視点を元に戻す */
+ren2.domElement.addEventListener('dblclick',()=>{cam2.position.set(3-68,-92.5-27,-9-45);ctl2.target.copy(cT);ctl2.update()});
+ren2.localClippingEnabled=true;ren2.domElement.style.touchAction='none';$('br').style.pointerEvents='none';
+const cutP=new THREE.Plane(new THREE.Vector3(1,0,0),0);[insM,ringM,carbonM].forEach(m=>m.clippingPlanes=[cutP]);/* 拡大図だけ切断（本体の描画は切らない） */
+/* トラック表面の目印（回転とともに流れて，滑っていることを示す） */
+const mkM=new THREE.MeshBasicMaterial({color:0xfff0d8,side:THREE.DoubleSide,clippingPlanes:[cutP]}),zMarks=new THREE.Group();zMarks.visible=false;slipRot.add(zMarks);
+for(let k=0;k<90;k++){const a=k/90*TAU;ZR.forEach(z=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.06,GW*0.85),mkM);m.position.set((RK+0.02)*Math.cos(a),(RK+0.02)*Math.sin(a),z);m.rotation.z=a-HP;zMarks.add(m)})}
+/* 接触点：接触面のうち実際に触れている小さな点が入れ替わる */
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)},spots=[];
+bGroups.forEach((g,i)=>{for(let k=0;k<8;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.4,12,8),new THREE.MeshBasicMaterial({color:0xb6ffd8,transparent:true,depthTest:false,blending:THREE.AdditiveBlending}));m.renderOrder=11;m.visible=false;g.add(m);spots.push({m,i,k})}});
+function moveSpots(t){const st=Math.floor(t/0.12);spots.forEach(o=>{const n=st*31+o.k*7+o.i*101,u=o.i?2.3*(2*rnd(n)-1):-2.3*rnd(n),w=-1.5+3*rnd(n+3.3),a=HP-u/RK;
+  o.m.position.set(RK*Math.cos(a)*1.0005,RK*Math.sin(a)*1.0005,w);o.m.visible=rnd(n+9.1)>0.35;o.m.material.opacity=.6+.4*rnd(n+5)})}
+/* 拡大図用の電流：手前は電源から回転側へ，奥は回転側から電源へ戻る向き */
+const ZP=[];bGroups.forEach((g,i)=>{const c=PHB[i],z=ZR[i];(i?[1,-1]:[1]).forEach(d=>{const p=PRE[i].slice();for(let j=1;j<=30;j++){const t=c+0.012*d+d*0.12*j/30;p.push([(RK-0.3)*Math.cos(t),(RK-0.3)*Math.sin(t),z])}ZP.push(i?p.reverse():p)})});
+const zpos=new Float32Array(30*ZP.length*3),zg=new THREE.BufferGeometry();zg.setAttribute('position',new THREE.BufferAttribute(zpos,3));
+const zparts=new THREE.Points(zg,new THREE.PointsMaterial({color:0x6dffb0,size:1.4,transparent:true,depthTest:false,blending:THREE.AdditiveBlending}));zparts.renderOrder=12;zparts.visible=false;scene.add(zparts);
+/* 拡大図のラベル（幅が狭いときは上の3つだけ） */
+const zl=[['↙ 接触点',toW(bGroups[0],-0.5,RK-0.2,0),'#6dffb0'],['銅トラック（回転）',new THREE.Vector3(9,-RK+0.6,-13),'#ffb877'],['カーボンブラシ（固定）',toW(bGroups[0],-7,TP-1,0),'#e4eeff'],['ばねの力',toW(bGroups[0],7.5,HS-3,-1),'#ffd166'],['リード線',toW(bGroups[0],-8,HS+3,0),'#9fe3c0']].map(([t,v,c])=>{const e=document.createElement('div');e.className='lbl';e.textContent=t;e.style.color=c;e.style.background='transparent';e.style.fontSize='11px';e.style.textShadow='0 0 3px #000,0 0 6px #000,0 1px 2px #000';brBox.appendChild(e);return{e,v}});
+function placeLabels(w,on){zl.forEach((o,i)=>{const p=o.v.clone().project(cam2),show=on&&(w>=240||i<3)&&p.z<1&&Math.abs(p.x)<.95&&Math.abs(p.y)<.95;o.e.style.display=show?'':'none';if(show){/* 接触点のラベルは点を隠さないよう右上にずらし，矢印で示す */const dx=i?0:13,dy=i?0:-11;o.e.style.left=((p.x+1)/2*100+dx)+'%';o.e.style.top=((1-p.y)/2*100+dy)+'%'}})}
 function resize(){const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(fig);resize();
 
@@ -199,7 +238,7 @@ function paths(){
   const th=S.th,tA=th+HP;
   if(S.mode==='slip'){const out=[];PHB.forEach((c,i)=>{const z=ZR[i],d=wrap(tA-c);
     /* リングは全周が導体：接点から両回りに広がって取り出し口へ（向きが途中で反転しない） */
-    [d,d-Math.sign(d||1)*TAU].forEach(dd=>{const R=RS[i],p=[[HE*Math.cos(c),HE*Math.sin(c),z],[(R+TR)*Math.cos(c),(R+TR)*Math.sin(c),z]];
+    [d,d-Math.sign(d||1)*TAU].forEach(dd=>{const R=RK-0.3,p=PRE[i].slice();
       arc(R,c,c+dd,z,48,p);p.push([72*Math.cos(tA),72*Math.sin(tA),z],[72*Math.cos(tA),72*Math.sin(tA),4],[(RT+3)*Math.cos(tA),(RT+3)*Math.sin(tA),4]);
       out.push(i?p.reverse():p)})});return out}
   const p=[[0,-100,-12]],n=Math.max(2,Math.ceil(th/TAU*64));
@@ -256,21 +295,21 @@ function syncUI(){
 ['rs','op'].forEach(id=>$(id).addEventListener('input',syncUI));syncUI();
 function readout(){
   const deg=((S.th*180/Math.PI)%360+360)%360,slip=S.mode==='slip';
-  const rows=[['方式',slip?'スリップリング':'ケーブル接続'],['1回転の表示時間',S.rotSec.toFixed(1)+' 秒'],['回転角',deg.toFixed(0)+'°'],[slip?'連続回転数':'撮影回数',S.scans+(slip?' 回転':' 回')],['給電',slip?'ブラシ → リング':'ケーブル']];
+  const rows=[['方式',slip?'スリップリング':'ケーブル接続'],['1回転の表示時間',(S.rotSec*(S.slow?10:1)).toFixed(1)+' 秒'+(S.slow?'（スロー）':'')],['回転角',deg.toFixed(0)+'°'],[slip?'連続回転数':'撮影回数',S.scans+(slip?' 回転':' 回')],['給電',slip?'ブラシ → リング':'ケーブル']];
   $('read').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
-  $('brTag').textContent=slip?'ブラシの接触部（拡大）':'ケーブルの巻き付き';
+  $('brTag').textContent=slip?'ブラシの接触部（断面）ドラッグで回転，ピンチ／ホイールで拡大，右ドラッグ／2本指で移動，ダブルタップで元に戻す':'ケーブルの巻き付き';
 }
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;S.th=0;S.dir=1;S.scans=0;
   document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));readout()});
 function tog(id,key){$(id).addEventListener('click',()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key])})}
-tog('bRot','run');tog('bCur','cur');tog('bBeam','xr');
+tog('bRot','run');tog('bSlow','slow');tog('bCur','cur');tog('bBeam','xr');
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now(),acc=0;
 function loop(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;
   const slip=S.mode==='slip';
-  if(S.run){const om=TAU/(S.rotSec*(reduce?2:1));S.ph+=dt*.25;
+  if(S.run){const om=TAU/(S.rotSec*(reduce?2:1)*(S.slow?10:1));/* スロー表示：3つの図とも回転・電流・接触点の動きを1/10の速さに */S.ph+=dt*.25*(S.slow?.1:1);S.ft=(S.ft||0)+dt*(S.slow?.1:1);S.zt+=dt*TAU/40;
     if(slip){S.th+=om*dt;S.scans=Math.floor(S.th/TAU)}
     else{S.th+=S.dir*om*dt*(S.dir<0?1.5:1);if(S.dir>0&&S.th>=TAU){S.th=TAU;S.dir=-1;S.scans++}else if(S.dir<0&&S.th<=0){S.th=0;S.dir=1}}}
   rot.rotation.z=S.th;
@@ -286,10 +325,17 @@ function loop(t){
     cableMesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),Math.min(400,p.length*3),1.4,6,false),cableM);scene.add(cableMesh)}
   const sEl=$('status'),txt=!S.run?'停止中':xray?'X線照射中':'巻き戻し中（照射停止）';
   if(sEl.textContent!==txt){sEl.textContent=txt;sEl.classList.toggle('off',!xray)}
-  moveBrushes();ctl.update();ren.render(scene,cam);drawBR();
+  ctl.update();ren.render(scene,cam);drawBR();
   /* ブラシ接触部の拡大：同じ3Dモデルを接点の近くから映す */
   const sl2=S.mode==='slip';brBox.style.background='';
-  if(sl2){const w=brBox.clientWidth;if(w){ren2.setSize(w,w,false);const ps=parts.material.size;parts.material.size=2.2;sparks.forEach(m=>m.scale.multiplyScalar(.45));ren2.render(scene,cam2);parts.material.size=ps;sparks.forEach(m=>m.scale.multiplyScalar(1/.45));}}
+  if(sl2){const w=brBox.clientWidth;if(w){ren2.setSize(w,w,false);
+    /* 拡大図では回転をゆっくり表示し，目印・接触点・矢印・拡大図用の電流だけを出す */
+    const keep=rot.rotation.z,sv=sparks.map(m=>m.visible),lit=S.cur&&flow;
+    sparks.forEach(m=>m.visible=false);parts.visible=false;zMarks.visible=fArrow.visible=true;psu.visible=grid.visible=false;/* 手前の電源の箱が視界をふさぐため拡大図では隠す */
+    moveSpots(S.ft||0);if(!lit)spots.forEach(o=>o.m.visible=false);
+    const Z=[];if(lit)ZP.forEach(p=>sample(p,30,S.ph*1.6,Z));for(let i=0;i<Z.length;i++)zpos.set(Z[i],i*3);zg.setDrawRange(0,Z.length);zg.attributes.position.needsUpdate=true;zparts.visible=true;
+    ctl2.update();ren2.render(scene,cam2);
+    rot.rotation.z=keep;sparks.forEach((m,i)=>m.visible=sv[i]);parts.visible=true;psu.visible=grid.visible=true;zMarks.visible=fArrow.visible=zparts.visible=false;spots.forEach(o=>o.m.visible=false);placeLabels(w,true)}}else placeLabels(0,false);
   ren2.domElement.style.visibility=sl2?'visible':'hidden';
   /* 管球の拡大：回転フレームに固定したカメラで，管球と配線・リングを一緒に映す */
   {const w=tbBox.clientWidth;if(w){ren3.setSize(w,w,false);const ps=parts.material.size;parts.material.size=3;fan.visible=false;ren3.render(scene,cam3);parts.material.size=ps;fan.visible=S.xr&&xray}}
